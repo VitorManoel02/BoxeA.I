@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Button, Text, TextInput, View } from "react-native";
+import { Button, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { z } from "zod";
 
 import { register as registerUser } from "../api/client";
@@ -88,6 +88,19 @@ export default function CadastroScreen({ navigation }: Props) {
       {apiError && <Text>{apiError}</Text>}
 
       <Button testID="cadastro-submit" title="Cadastrar" onPress={handleSubmit(onSubmit)} />
+
+      <Pressable
+        testID="ir-para-login"
+        onPress={() => navigation.navigate("Login")}
+        style={styles.loginLink}
+      >
+        <Text style={styles.loginLinkText}>Já tenho conta. Entrar</Text>
+      </Pressable>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  loginLink: { marginTop: 20, alignItems: "center", padding: 8 },
+  loginLinkText: { color: "#C62828", fontWeight: "600", fontSize: 14 },
+});

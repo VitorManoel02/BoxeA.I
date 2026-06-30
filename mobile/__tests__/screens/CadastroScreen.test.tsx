@@ -36,6 +36,15 @@ describe("CadastroScreen", () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("Login"));
   });
 
+  it("link 'Já tenho conta' navega direto para Login sem cadastrar", async () => {
+    const { getByTestId, navigate } = await renderScreen();
+
+    await fireEvent.press(getByTestId("ir-para-login"));
+
+    expect(navigate).toHaveBeenCalledWith("Login");
+    expect(api.register).not.toHaveBeenCalled();
+  });
+
   it("exibe erro retornado pela API sem navegar", async () => {
     (api.register as jest.Mock).mockRejectedValue(new Error("Email já cadastrado"));
     const { getByTestId, findByText, navigate } = await renderScreen();
