@@ -14,12 +14,15 @@ describe("AnamneseFormularioScreen", () => {
     const { getByTestId, navigate } = await renderScreen();
 
     await fireEvent.changeText(getByTestId("anamnese-birth-date"), "1995-05-20");
-    await fireEvent.changeText(getByTestId("anamnese-sex"), "masculino");
+    // Sexo — botão toggle
+    await fireEvent.press(getByTestId("sex-masculino"));
     await fireEvent.changeText(getByTestId("anamnese-weight"), "70.5");
     await fireEvent.changeText(getByTestId("anamnese-height"), "175");
-    await fireEvent.changeText(getByTestId("anamnese-weight-category"), "leve");
+    // Categoria de peso — Picker: valor padrão já é "minimosca", dispara onValueChange para "leve"
+    await fireEvent(getByTestId("weight-category-picker"), "valueChange", "leve");
     await fireEvent.changeText(getByTestId("anamnese-experience"), "18");
-    await fireEvent.changeText(getByTestId("anamnese-dominant-hand"), "destro");
+    // Mão dominante — botão checkbox
+    await fireEvent.press(getByTestId("hand-direita"));
     await fireEvent.changeText(getByTestId("anamnese-main-goal"), "competir");
     await fireEvent.press(getByTestId("anamnese-formulario-submit"));
 
@@ -32,7 +35,7 @@ describe("AnamneseFormularioScreen", () => {
           height_cm: 175,
           weight_category: "leve",
           experience_months: 18,
-          dominant_hand: "destro",
+          dominant_hand: "direita",
           main_goal: "competir",
         },
       });
