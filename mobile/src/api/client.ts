@@ -42,3 +42,10 @@ export function createAnamnese(token: string, payload: AnamnesePayload): Promise
     body: JSON.stringify(payload),
   });
 }
+
+export function getMyAnamnese(token: string): Promise<AnamneseOut> {
+  return request<AnamneseOut>("/anamnese/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}

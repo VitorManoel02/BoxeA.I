@@ -13,26 +13,8 @@ import {
 } from "react-native";
 import { z } from "zod";
 
+import { WEIGHT_CATEGORIES } from "../constants/boxe";
 import type { RootStackParamList } from "../navigation/types";
-
-const WEIGHT_CATEGORIES = [
-  { label: "Minimosca (até 48 kg)", value: "minimosca" },
-  { label: "Mosca (até 51 kg)", value: "mosca" },
-  { label: "Supermosca (até 52 kg)", value: "supermosca" },
-  { label: "Galo (até 54 kg)", value: "galo" },
-  { label: "Supergalo (até 55 kg)", value: "supergalo" },
-  { label: "Pena (até 57 kg)", value: "pena" },
-  { label: "Superpena (até 59 kg)", value: "superpena" },
-  { label: "Leve (até 61 kg)", value: "leve" },
-  { label: "Superleve (até 63,5 kg)", value: "superleve" },
-  { label: "Meio-médio (até 67 kg)", value: "meio-medio" },
-  { label: "Supermeiomédio (até 70 kg)", value: "supermeiomedio" },
-  { label: "Médio (até 75 kg)", value: "medio" },
-  { label: "Supermédio (até 79 kg)", value: "supermedio" },
-  { label: "Meio-pesado (até 81 kg)", value: "meiopesado" },
-  { label: "Pesado (até 91 kg)", value: "pesado" },
-  { label: "Superpesado (acima de 91 kg)", value: "superpesado" },
-];
 
 const positiveNumber = (message: string) =>
   z

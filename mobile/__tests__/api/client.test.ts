@@ -1,4 +1,4 @@
-import { createAnamnese, login, register } from "../../src/api/client";
+import { createAnamnese, getMyAnamnese, login, register } from "../../src/api/client";
 
 describe("api client", () => {
   beforeEach(() => {
@@ -60,5 +60,21 @@ describe("api client", () => {
 
     const [, options] = (globalThis.fetch as jest.Mock).mock.calls[0];
     expect(options.headers.Authorization).toBe("Bearer token-123");
+  });
+
+  it("getMyAnamnese fetches /anamnese/me with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 1, main_goal: "competir" }),
+    });
+
+    const result = await getMyAnamnese("token-123");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/anamnese/me"),
+      expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
+    );
+    expect(result).toEqual({ id: 1, main_goal: "competir" });
   });
 });
