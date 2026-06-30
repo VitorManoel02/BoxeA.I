@@ -1,5 +1,6 @@
 import { API_BASE_URL } from "./config";
 import type {
+  AnaliseOut,
   AnamneseOut,
   AnamnesePayload,
   LoginPayload,
@@ -29,10 +30,12 @@ function extractErrorMessage(body: unknown): string {
 }
 
 async function request<T>(path: string, options: RequestInit): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
-  });
+  const isFormData = options.body instanceof FormData;
+  const headers = isFormData
+    ? { ...options.headers }
+    : { "Content-Type": "application/json", ...options.headers };
+
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
 
   const body = await response.json();
   if (!response.ok) {
@@ -65,6 +68,35 @@ export function createAnamnese(token: string, payload: AnamnesePayload): Promise
 
 export function getMyAnamnese(token: string): Promise<AnamneseOut> {
   return request<AnamneseOut>("/anamnese/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function uploadAnalise(token: string, videoUri: string): Promise<AnaliseOut> {
+  const formData = new FormData();
+  formData.append("video", {
+    uri: videoUri,
+    name: "clipe.mp4",
+    type: "video/mp4",
+  } as unknown as Blob);
+
+  return request<AnaliseOut>("/analises", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData,
+  });
+}
+
+export function getAnalises(token: string): Promise<AnaliseOut[]> {
+  return request<AnaliseOut[]>("/analises", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getAnalise(token: string, id: number): Promise<AnaliseOut> {
+  return request<AnaliseOut>(`/analises/${id}`, {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
   });

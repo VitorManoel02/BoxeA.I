@@ -39,3 +39,11 @@ export interface AnamneseOut extends AnamnesePayload {
   id: number;
   user_id: number;
 }
+
+export interface AnaliseOut {
+  id: number;
+  user_id: number;
+  metrics: Record<string, number>;
+  feedback: string[];
+  created_at: string;
+}

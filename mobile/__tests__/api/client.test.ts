@@ -1,4 +1,12 @@
-import { createAnamnese, getMyAnamnese, login, register } from "../../src/api/client";
+import {
+  createAnamnese,
+  getAnalise,
+  getAnalises,
+  getMyAnamnese,
+  login,
+  register,
+  uploadAnalise,
+} from "../../src/api/client";
 
 describe("api client", () => {
   beforeEach(() => {
@@ -96,5 +104,57 @@ describe("api client", () => {
       expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
     );
     expect(result).toEqual({ id: 1, main_goal: "competir" });
+  });
+
+  it("uploadAnalise sends the video as multipart without forcing JSON content-type", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: 1, feedback: ["Boa guarda"] }),
+    });
+
+    const result = await uploadAnalise("token-123", "file:///tmp/clipe.mp4");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/analises"),
+      expect.objectContaining({ method: "POST" })
+    );
+    const [, options] = (globalThis.fetch as jest.Mock).mock.calls[0];
+    expect(options.headers.Authorization).toBe("Bearer token-123");
+    expect(options.headers["Content-Type"]).toBeUndefined();
+    expect(options.body).toBeInstanceOf(FormData);
+    expect(result).toEqual({ id: 1, feedback: ["Boa guarda"] });
+  });
+
+  it("getAnalises fetches /analises with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [{ id: 1 }, { id: 2 }],
+    });
+
+    const result = await getAnalises("token-123");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/analises"),
+      expect.objectContaining({ method: "GET" })
+    );
+    expect(result).toHaveLength(2);
+  });
+
+  it("getAnalise fetches /analises/:id with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 7 }),
+    });
+
+    const result = await getAnalise("token-123", 7);
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/analises/7"),
+      expect.objectContaining({ method: "GET" })
+    );
+    expect(result).toEqual({ id: 7 });
   });
 });
