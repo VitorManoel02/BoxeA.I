@@ -1,3 +1,5 @@
+import type { AnaliseOut } from "../api/types";
+
 export type RootStackParamList = {
   Cadastro: undefined;
   Login: undefined;
@@ -16,4 +18,6 @@ export type RootStackParamList = {
     };
   };
   Home: undefined;
+  GravarAnalise: undefined;
+  ResultadoAnalise: { analise: AnaliseOut };
 };
