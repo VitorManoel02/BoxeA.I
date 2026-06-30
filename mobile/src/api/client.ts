@@ -8,6 +8,26 @@ import type {
   UserOut,
 } from "./types";
 
+function extractErrorMessage(body: unknown): string {
+  const detail = (body as { detail?: unknown } | null)?.detail;
+
+  if (typeof detail === "string") return detail;
+
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) =>
+        typeof item === "string"
+          ? item
+          : typeof item === "object" && item !== null && "msg" in item
+            ? String((item as { msg: unknown }).msg)
+            : JSON.stringify(item)
+      )
+      .join("; ");
+  }
+
+  return "Erro inesperado";
+}
+
 async function request<T>(path: string, options: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
@@ -16,7 +36,7 @@ async function request<T>(path: string, options: RequestInit): Promise<T> {
 
   const body = await response.json();
   if (!response.ok) {
-    throw new Error(body.detail ?? "Erro inesperado");
+    throw new Error(extractErrorMessage(body));
   }
   return body as T;
 }

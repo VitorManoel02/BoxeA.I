@@ -33,6 +33,26 @@ describe("api client", () => {
     ).rejects.toThrow("Email já cadastrado");
   });
 
+  it("register converts FastAPI validation error arrays into a readable message", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 422,
+      json: async () => ({
+        detail: [
+          {
+            type: "date_from_datetime_parsing",
+            loc: ["body", "birth_date"],
+            msg: "Input should be a valid date or datetime, invalid character in year",
+          },
+        ],
+      }),
+    });
+
+    await expect(
+      register({ email: "a@a.com", name: "A", password: "senha-123456" })
+    ).rejects.toThrow("Input should be a valid date or datetime, invalid character in year");
+  });
+
   it("login posts credentials and returns the access token", async () => {
     (globalThis.fetch as jest.Mock).mockResolvedValue({
       ok: true,

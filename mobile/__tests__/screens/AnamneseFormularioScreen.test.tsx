@@ -13,7 +13,9 @@ describe("AnamneseFormularioScreen", () => {
   it("coleta os dados objetivos e navega para AnamneseEstilo", async () => {
     const { getByTestId, navigate } = await renderScreen();
 
-    await fireEvent.changeText(getByTestId("anamnese-birth-date"), "1995-05-20");
+    // Data de nascimento — abre o seletor nativo e escolhe uma data (mock fixa em 2000-01-15)
+    await fireEvent.press(getByTestId("anamnese-birth-date-trigger"));
+    await fireEvent.press(getByTestId("anamnese-birth-date-picker"));
     // Sexo — botão toggle
     await fireEvent.press(getByTestId("sex-masculino"));
     await fireEvent.changeText(getByTestId("anamnese-weight"), "70.5");
@@ -29,7 +31,7 @@ describe("AnamneseFormularioScreen", () => {
     await waitFor(() => {
       expect(navigate).toHaveBeenCalledWith("AnamneseEstilo", {
         formulario: {
-          birth_date: "1995-05-20",
+          birth_date: "2000-01-15",
           sex: "masculino",
           weight_kg: 70.5,
           height_cm: 175,

@@ -1,9 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
-import React from "react";
+import React, { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import {
   Button,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -13,7 +15,7 @@ import {
 } from "react-native";
 import { z } from "zod";
 
-import { WEIGHT_CATEGORIES } from "../constants/boxe";
+import { formatDate, WEIGHT_CATEGORIES } from "../constants/boxe";
 import type { RootStackParamList } from "../navigation/types";
 
 const positiveNumber = (message: string) =>
@@ -52,6 +54,7 @@ type Props = {
 };
 
 export default function AnamneseFormularioScreen({ navigation }: Props) {
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const {
     control,
     handleSubmit,
@@ -69,19 +72,39 @@ export default function AnamneseFormularioScreen({ navigation }: Props) {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Anamnese — Dados Objetivos</Text>
 
-      {/* Data de nascimento */}
+      {/* Data de nascimento — seletor nativo */}
       <Text style={styles.label}>Data de nascimento</Text>
       <Controller
         control={control}
         name="birth_date"
         render={({ field: { onChange, value } }) => (
-          <TextInput
-            testID="anamnese-birth-date"
-            style={styles.input}
-            placeholder="AAAA-MM-DD"
-            value={value}
-            onChangeText={onChange}
-          />
+          <>
+            <Pressable
+              testID="anamnese-birth-date-trigger"
+              style={styles.input}
+              onPress={() => setShowDatePicker(true)}
+            >
+              <Text style={value ? styles.dateValue : styles.datePlaceholder}>
+                {value ? formatDate(value) : "Selecionar data"}
+              </Text>
+            </Pressable>
+            {showDatePicker && (
+              <DateTimePicker
+                testID="anamnese-birth-date-picker"
+                value={value ? new Date(`${value}T00:00:00`) : new Date(2000, 0, 1)}
+                mode="date"
+                display={Platform.OS === "ios" ? "spinner" : "default"}
+                maximumDate={new Date()}
+                onChange={(_event, selectedDate) => {
+                  setShowDatePicker(false);
+                  if (selectedDate) {
+                    const iso = selectedDate.toISOString().slice(0, 10);
+                    onChange(iso);
+                  }
+                }}
+              />
+            )}
+          </>
         )}
       />
       {errors.birth_date && <Text style={styles.error}>{errors.birth_date.message}</Text>}
@@ -293,6 +316,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#fafafa",
   },
   inputMultiline: { minHeight: 80, textAlignVertical: "top" },
+  dateValue: { fontSize: 15, color: "#1a1a1a" },
+  datePlaceholder: { fontSize: 15, color: "#999" },
   error: { color: "#C62828", fontSize: 12, marginTop: 4 },
   pickerWrapper: {
     borderWidth: 1,
