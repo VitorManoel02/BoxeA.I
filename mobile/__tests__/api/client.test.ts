@@ -2,11 +2,11 @@ import { createAnamnese, login, register } from "../../src/api/client";
 
 describe("api client", () => {
   beforeEach(() => {
-    global.fetch = jest.fn();
+    globalThis.fetch = jest.fn();
   });
 
   it("register posts to /auth/register and returns the created user", async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 201,
       json: async () => ({ id: 1, email: "a@a.com", name: "A" }),
@@ -14,7 +14,7 @@ describe("api client", () => {
 
     const result = await register({ email: "a@a.com", name: "A", password: "senha-123456" });
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining("/auth/register"),
       expect.objectContaining({ method: "POST" })
     );
@@ -22,7 +22,7 @@ describe("api client", () => {
   });
 
   it("register throws with the API error message on failure", async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
       ok: false,
       status: 409,
       json: async () => ({ detail: "Email já cadastrado" }),
@@ -34,7 +34,7 @@ describe("api client", () => {
   });
 
   it("login posts credentials and returns the access token", async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ access_token: "token-123", token_type: "bearer" }),
@@ -42,7 +42,7 @@ describe("api client", () => {
 
     const result = await login({ email: "a@a.com", password: "senha-123456" });
 
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(globalThis.fetch).toHaveBeenCalledWith(
       expect.stringContaining("/auth/login"),
       expect.objectContaining({ method: "POST" })
     );
@@ -50,7 +50,7 @@ describe("api client", () => {
   });
 
   it("createAnamnese sends the bearer token and payload", async () => {
-    (global.fetch as jest.Mock).mockResolvedValue({
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 201,
       json: async () => ({ id: 1 }),
@@ -58,7 +58,7 @@ describe("api client", () => {
 
     await createAnamnese("token-123", { main_goal: "competir" } as any);
 
-    const [, options] = (global.fetch as jest.Mock).mock.calls[0];
+    const [, options] = (globalThis.fetch as jest.Mock).mock.calls[0];
     expect(options.headers.Authorization).toBe("Bearer token-123");
   });
 });

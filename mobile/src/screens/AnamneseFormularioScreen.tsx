@@ -6,23 +6,38 @@ import { z } from "zod";
 
 import type { RootStackParamList } from "../navigation/types";
 
+const positiveNumber = (message: string) =>
+  z
+    .string()
+    .min(1, message)
+    .transform((value) => Number(value))
+    .refine((value) => !isNaN(value) && value > 0, message);
+
+const nonNegativeInt = (message: string) =>
+  z
+    .string()
+    .min(1, message)
+    .transform((value) => Number(value))
+    .refine((value) => Number.isInteger(value) && value >= 0, message);
+
 const schema = z.object({
   birth_date: z.string().min(1, "Informe a data de nascimento"),
   sex: z.string().min(1, "Informe o sexo"),
-  weight_kg: z.coerce.number().positive("Informe um peso válido"),
-  height_cm: z.coerce.number().positive("Informe uma altura válida"),
+  weight_kg: positiveNumber("Informe um peso válido"),
+  height_cm: positiveNumber("Informe uma altura válida"),
   weight_category: z.string().min(1, "Informe a categoria de peso"),
-  experience_months: z.coerce.number().int().nonnegative("Informe o tempo de experiência"),
+  experience_months: nonNegativeInt("Informe o tempo de experiência"),
   dominant_hand: z.string().min(1, "Informe a mão dominante"),
   injury_history: z.string().optional(),
   main_goal: z.string().min(1, "Informe o objetivo principal"),
 });
 
-type FormData = z.infer<typeof schema>;
+type FormInput = z.input<typeof schema>;
+type FormOutput = z.output<typeof schema>;
 
 type Props = {
   navigation: {
-    navigate: (screen: "AnamneseEstilo", params: { formulario: FormData }) => void;
+    navigate: (screen: "AnamneseEstilo", params: { formulario: FormOutput }) => void;
   };
 };
 
@@ -31,9 +46,9 @@ export default function AnamneseFormularioScreen({ navigation }: Props) {
     control,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<FormInput, unknown, FormOutput>({ resolver: zodResolver(schema) });
 
-  const onSubmit = (data: FormData) => {
+  const onSubmit = (data: FormOutput) => {
     navigation.navigate("AnamneseEstilo", { formulario: data });
   };
 
