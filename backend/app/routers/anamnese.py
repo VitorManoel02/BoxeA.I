@@ -30,3 +30,14 @@ def create_anamnese(
 
     db.refresh(anamnese)
     return anamnese
+
+
+@router.get("/me", response_model=AnamneseOut)
+def get_my_anamnese(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    anamnese = db.query(Anamnese).filter(Anamnese.user_id == current_user.id).first()
+    if anamnese is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Anamnese não encontrada")
+    return anamnese
