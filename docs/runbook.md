@@ -28,6 +28,17 @@ JWT_SECRET_KEY=troque-por-um-valor-aleatorio-forte
 Em produção/staging, troque `DATABASE_URL` para uma conexão PostgreSQL,
 ex: `postgresql://user:senha@host:5432/bage`.
 
+**Baixar o modelo de pose estimation (MediaPipe):**
+
+```bash
+curl -L -o backend/models/pose_landmarker_lite.task \
+  "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task"
+```
+
+O arquivo `backend/models/` está no `.gitignore` (não é comitado — são ~5.5MB
+de modelo binário). Sem esse arquivo, o endpoint `POST /analises` falha ao
+tentar processar vídeos.
+
 Aplicar as migrations:
 
 ```bash
@@ -95,14 +106,23 @@ npx tsc --noEmit
 
 ## Fluxo de teste manual ponta a ponta
 
-1. Subir backend (`uvicorn app.main:app --reload`) e mobile (`npm start`).
-2. No app: tela de Cadastro → preencher nome/e-mail/senha → Cadastrar.
-3. Tela de Login → entrar com as mesmas credenciais.
-4. Tela de Anamnese (dados objetivos) → preencher e continuar.
-5. Tela de Anamnese (estilo de luta) → responder as 3 perguntas → Concluir.
-6. Confirmar que a tela Home é exibida e que o registro foi salvo:
-   `GET http://localhost:8000/anamnese/me` com o token retornado no login
-   (header `Authorization: Bearer <token>`) deve retornar os dados salvos.
+**Fatia 1 — Cadastro + Anamnese:**
+1. Subir backend e mobile.
+2. Cadastrar → Login → preencher anamnese completa → tela de Perfil mostrando
+   os dados do lutador.
+
+**Fatia 2 — Análise de técnica:**
+1. Na tela de Perfil, tocar em **"Analisar minha técnica"**.
+2. Conceder permissões de câmera e microfone.
+3. Gravar uma sequência de ~5-8 segundos com o corpo visível, iluminação
+   razoável.
+4. Tocar em "Parar gravação" → preview → "Enviar para análise".
+5. Aguardar processamento (o backend roda MediaPipe no clipe).
+6. Verificar que a tela de resultado exibe feedback coerente com os
+   movimentos gravados.
+
+**Atenção:** câmera não funciona em emuladores sem webcam configurada.
+Testar em dispositivo físico real.
 
 ## Observações
 

@@ -1,12 +1,16 @@
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { getMyAnamnese } from "../api/client";
 import { getAccessToken } from "../api/session";
 import { experienceLabel, formatDate, label, WEIGHT_CATEGORY_LABEL } from "../constants/boxe";
 import type { AnamneseOut } from "../api/types";
 
-export default function HomeScreen() {
+type Props = {
+  navigation?: { navigate: (screen: "GravarAnalise") => void };
+};
+
+export default function HomeScreen({ navigation }: Props) {
   const [anamnese, setAnamnese] = useState<AnamneseOut | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,6 +81,16 @@ export default function HomeScreen() {
           answer={label(anamnese.predominant_trait)}
         />
       </Section>
+
+      {navigation && (
+        <Pressable
+          testID="analisar-tecnica"
+          style={({ pressed }) => [styles.analyzeBtn, pressed && styles.analyzeBtnPressed]}
+          onPress={() => navigation.navigate("GravarAnalise")}
+        >
+          <Text style={styles.analyzeBtnText}>🎥  Analisar minha técnica</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
@@ -119,6 +133,16 @@ const styles = StyleSheet.create({
   loadingText: { color: "#666", fontSize: 15, marginTop: 8 },
   errorText: { color: PRIMARY, fontSize: 15, textAlign: "center" },
   container: { paddingBottom: 40, backgroundColor: "#f5f5f5" },
+  analyzeBtn: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    backgroundColor: PRIMARY,
+    borderRadius: 10,
+    paddingVertical: 16,
+    alignItems: "center",
+  },
+  analyzeBtnPressed: { backgroundColor: "#8E0000" },
+  analyzeBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
 
   header: {
     backgroundColor: PRIMARY,
