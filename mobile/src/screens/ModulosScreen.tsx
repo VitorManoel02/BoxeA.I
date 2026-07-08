@@ -1,9 +1,9 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import ModuloProgressoBadge from "../components/ModuloProgressoBadge";
 import { MODULOS } from "../constants/modulos";
 
-const PRIMARY = "#ff3b30";
 const BG = "#0b0b0d";
 const PANEL = "#17171a";
 
@@ -28,9 +28,7 @@ export default function ModulosScreen({}: Props) {
               disabled
               style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
             >
-              <View style={styles.badge}>
-                <Text style={styles.badgeText}>{modulo.ordem}</Text>
-              </View>
+              <ModuloProgressoBadge ordem={modulo.ordem} progresso={0} />
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{modulo.titulo}</Text>
                 <Text style={styles.cardDescricao}>{modulo.descricao}</Text>
@@ -62,18 +60,6 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardPressed: { backgroundColor: "#1d1d20" },
-
-  badge: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: "rgba(0,0,0,0.45)",
-    borderTopColor: PRIMARY,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  badgeText: { fontSize: 14, fontWeight: "800", color: PRIMARY },
 
   cardContent: { flex: 1 },
   cardTitle: { fontSize: 15, fontWeight: "700", color: "#fff" },
