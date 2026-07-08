@@ -1,5 +1,4 @@
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user
@@ -17,17 +16,16 @@ def create_anamnese(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    anamnese = Anamnese(user_id=current_user.id, **payload.model_dump())
+    anamnese = db.query(Anamnese).filter(Anamnese.user_id == current_user.id).first()
 
-    db.add(anamnese)
-    try:
-        db.commit()
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail="Anamnese já cadastrada para este usuário"
-        )
+    if anamnese is None:
+        anamnese = Anamnese(user_id=current_user.id, **payload.model_dump())
+        db.add(anamnese)
+    else:
+        for field, value in payload.model_dump().items():
+            setattr(anamnese, field, value)
 
+    db.commit()
     db.refresh(anamnese)
     return anamnese
 

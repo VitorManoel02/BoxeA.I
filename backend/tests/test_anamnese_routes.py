@@ -52,3 +52,23 @@ def test_create_anamnese_requires_authentication(client):
     response = client.post("/anamnese", json=VALID_ANAMNESE_PAYLOAD)
 
     assert response.status_code == 401
+
+
+def test_resubmitting_anamnese_updates_the_existing_record(client):
+    headers = _register_and_login(client)
+
+    first = client.post("/anamnese", json=VALID_ANAMNESE_PAYLOAD, headers=headers)
+    assert first.status_code == 201
+    original_id = first.json()["id"]
+
+    updated_payload = {**VALID_ANAMNESE_PAYLOAD, "weight_category": "medio", "goal": "tecnica"}
+    second = client.post("/anamnese", json=updated_payload, headers=headers)
+
+    assert second.status_code == 201
+    body = second.json()
+    assert body["id"] == original_id
+    assert body["weight_category"] == "medio"
+    assert body["goal"] == "tecnica"
+
+    me = client.get("/anamnese/me", headers=headers)
+    assert me.json()["weight_category"] == "medio"
