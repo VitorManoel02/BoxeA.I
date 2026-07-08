@@ -311,9 +311,10 @@ export default function OnboardingScreen({ navigation }: Props) {
                 onValueChange={setWeightCategory}
                 style={styles.pickerText}
                 dropdownIconColor="#fff"
+                mode="dropdown"
               >
                 {WEIGHT_CATEGORIES.map((cat) => (
-                  <Picker.Item key={cat.value} label={cat.label} value={cat.value} color="#fff" />
+                  <Picker.Item key={cat.value} label={cat.label} value={cat.value} color="#000" />
                 ))}
               </Picker>
             </View>
