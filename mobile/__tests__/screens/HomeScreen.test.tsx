@@ -12,14 +12,16 @@ const MOCK_ANAMNESE = {
   id: 1,
   user_id: 1,
   birth_date: "1995-05-20",
+  age: 30,
   sex: "masculino",
   weight_kg: 70.5,
   height_cm: 175,
   weight_category: "leve",
-  experience_months: 18,
-  dominant_hand: "direita",
+  experience_level: "intermediario",
+  dominant_hand: "destro",
+  has_injury: false,
   injury_history: "Nenhuma",
-  main_goal: "competir",
+  goal: "competir",
   preferred_distance: "curta",
   pressure_behavior: "avanca",
   predominant_trait: "potencia",
@@ -43,7 +45,7 @@ describe("HomeScreen", () => {
 
     expect(await findByText("Masculino")).toBeTruthy();
     expect(await findAllByText(/leve/i)).not.toHaveLength(0);
-    expect(await findByText("Direita")).toBeTruthy();
+    expect(await findByText("Destro")).toBeTruthy();
     expect(await findByText("Potência")).toBeTruthy();
     expect(await findByText("Avança")).toBeTruthy();
   });

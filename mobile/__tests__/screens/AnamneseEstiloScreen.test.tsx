@@ -10,13 +10,15 @@ jest.mock("../../src/api/session");
 
 const FORMULARIO = {
   birth_date: "1995-05-20",
+  age: 30,
   sex: "masculino",
   weight_kg: 70.5,
   height_cm: 175,
   weight_category: "leve",
-  experience_months: 18,
+  experience_level: "intermediario",
   dominant_hand: "destro",
-  main_goal: "competir",
+  has_injury: false,
+  goal: "competir",
 };
 
 async function renderScreen() {

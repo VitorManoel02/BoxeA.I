@@ -20,16 +20,21 @@ export interface TokenResponse {
   token_type: string;
 }
 
+export type ExperienceLevel = "iniciante" | "intermediario" | "avancado";
+export type Goal = "perder_peso" | "condicionamento" | "tecnica" | "competir";
+
 export interface AnamnesePayload {
   birth_date: string;
+  age: number;
   sex: string;
   weight_kg: number;
   height_cm: number;
   weight_category: string;
-  experience_months: number;
+  experience_level: ExperienceLevel;
   dominant_hand: string;
+  has_injury: boolean;
   injury_history?: string | null;
-  main_goal: string;
+  goal: Goal;
   preferred_distance: string;
   pressure_behavior: string;
   predominant_trait: string;

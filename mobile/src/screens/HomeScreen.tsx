@@ -49,9 +49,10 @@ export default function HomeScreen({ navigation }: Props) {
 
       <Section title="Dados Pessoais">
         <Row label="Data de nascimento" value={formatDate(anamnese.birth_date)} />
+        <Row label="Idade" value={`${anamnese.age} anos`} />
         <Row label="Sexo" value={label(anamnese.sex)} />
         <Row label="Mão dominante" value={label(anamnese.dominant_hand)} />
-        <Row label="Objetivo" value={label(anamnese.main_goal)} />
+        <Row label="Objetivo" value={label(anamnese.goal)} />
         {anamnese.injury_history ? (
           <Row label="Histórico de lesões" value={anamnese.injury_history} />
         ) : null}
@@ -61,7 +62,7 @@ export default function HomeScreen({ navigation }: Props) {
         <Row label="Peso" value={`${anamnese.weight_kg} kg`} />
         <Row label="Altura" value={`${anamnese.height_cm} cm`} />
         <Row label="Categoria" value={WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category} />
-        <Row label="Experiência" value={experienceLabel(anamnese.experience_months)} />
+        <Row label="Experiência" value={experienceLabel(anamnese.experience_level)} />
       </Section>
 
       <Section title="Estilo de Luta">
