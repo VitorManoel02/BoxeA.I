@@ -7,7 +7,7 @@ import { experienceLabel, formatDate, label, WEIGHT_CATEGORY_LABEL } from "../co
 import type { AnamneseOut } from "../api/types";
 
 type Props = {
-  navigation?: { navigate: (screen: "GravarAnalise") => void };
+  navigation?: { navigate: (screen: "GravarAnalise" | "Onboarding") => void };
 };
 
 export default function HomeScreen({ navigation }: Props) {
@@ -92,6 +92,16 @@ export default function HomeScreen({ navigation }: Props) {
           <Text style={styles.analyzeBtnText}>🎥  Analisar minha técnica</Text>
         </Pressable>
       )}
+
+      {navigation && (
+        <Pressable
+          testID="refazer-anamnese"
+          style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
+          onPress={() => navigation.navigate("Onboarding")}
+        >
+          <Text style={styles.redoBtnText}>Refazer anamnese</Text>
+        </Pressable>
+      )}
     </ScrollView>
   );
 }
@@ -144,6 +154,18 @@ const styles = StyleSheet.create({
   },
   analyzeBtnPressed: { backgroundColor: "#8E0000" },
   analyzeBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+
+  redoBtn: {
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: "center",
+    borderWidth: 1.5,
+    borderColor: PRIMARY,
+  },
+  redoBtnPressed: { backgroundColor: PRIMARY_LIGHT },
+  redoBtnText: { color: PRIMARY, fontWeight: "700", fontSize: 14 },
 
   header: {
     backgroundColor: PRIMARY,

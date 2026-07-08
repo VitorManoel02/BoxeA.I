@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
-import { login, register } from "../api/client";
+import { getMyAnamnese, login, register } from "../api/client";
 import { setAccessToken } from "../api/session";
 import type { RootStackParamList } from "../navigation/types";
 
@@ -49,7 +49,10 @@ export default function AuthScreen({ navigation }: Props) {
     try {
       const { access_token } = await login({ email, password });
       setAccessToken(access_token);
-      navigation.navigate("Onboarding");
+      const hasAnamnese = await getMyAnamnese(access_token)
+        .then(() => true)
+        .catch(() => false);
+      navigation.navigate(hasAnamnese ? "Home" : "Onboarding");
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Erro inesperado");
     } finally {

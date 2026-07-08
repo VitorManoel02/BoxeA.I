@@ -18,11 +18,12 @@ describe("AuthScreen", () => {
     jest.clearAllMocks();
   });
 
-  it("loga e navega para Onboarding armazenando o token", async () => {
+  it("loga usuário sem anamnese ainda e navega para Onboarding armazenando o token", async () => {
     (api.login as jest.Mock).mockResolvedValue({
       access_token: "token-abc",
       token_type: "bearer",
     });
+    (api.getMyAnamnese as jest.Mock).mockRejectedValue(new Error("Anamnese não encontrada"));
     const { getByTestId, navigate } = await renderScreen();
 
     await fireEvent.changeText(getByTestId("login-email"), "a@a.com");
@@ -33,6 +34,22 @@ describe("AuthScreen", () => {
       expect(api.login).toHaveBeenCalledWith({ email: "a@a.com", password: "senha-segura-123" });
     });
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("Onboarding"));
+    expect(getAccessToken()).toBe("token-abc");
+  });
+
+  it("loga usuário que já tem anamnese e navega direto para Home", async () => {
+    (api.login as jest.Mock).mockResolvedValue({
+      access_token: "token-abc",
+      token_type: "bearer",
+    });
+    (api.getMyAnamnese as jest.Mock).mockResolvedValue({ id: 1 });
+    const { getByTestId, navigate } = await renderScreen();
+
+    await fireEvent.changeText(getByTestId("login-email"), "a@a.com");
+    await fireEvent.changeText(getByTestId("login-senha"), "senha-segura-123");
+    await fireEvent.press(getByTestId("login-submit"));
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("Home"));
     expect(getAccessToken()).toBe("token-abc");
   });
 

@@ -1,4 +1,4 @@
-import { render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 
 import * as api from "../../src/api/client";
@@ -68,5 +68,15 @@ describe("HomeScreen", () => {
     expect(getByText("Carregando perfil...")).toBeTruthy();
 
     await waitFor(() => expect(api.getMyAnamnese).toHaveBeenCalled());
+  });
+
+  it("permite refazer a anamnese, navegando para Onboarding", async () => {
+    (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
+    const navigate = jest.fn();
+
+    const { findByTestId } = await render(<HomeScreen navigation={{ navigate } as any} />);
+    await fireEvent.press(await findByTestId("refazer-anamnese"));
+
+    expect(navigate).toHaveBeenCalledWith("Onboarding");
   });
 });
