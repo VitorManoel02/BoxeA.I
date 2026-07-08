@@ -1,8 +1,10 @@
 import {
   createAnamnese,
+  gerarPlanoTreino,
   getAnalise,
   getAnalises,
   getMe,
+  getMeuPlanoTreino,
   getMyAnamnese,
   login,
   register,
@@ -121,6 +123,38 @@ describe("api client", () => {
       expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
     );
     expect(result).toEqual({ id: 1, email: "a@a.com", name: "A" });
+  });
+
+  it("gerarPlanoTreino posts to /plano-treino with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: 1, plano: { dias_por_semana: 3 } }),
+    });
+
+    const result = await gerarPlanoTreino("token-123");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/plano-treino"),
+      expect.objectContaining({ method: "POST", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
+    );
+    expect(result).toEqual({ id: 1, plano: { dias_por_semana: 3 } });
+  });
+
+  it("getMeuPlanoTreino fetches /plano-treino/me with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 1, plano: { dias_por_semana: 3 } }),
+    });
+
+    const result = await getMeuPlanoTreino("token-123");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/plano-treino/me"),
+      expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
+    );
+    expect(result).toEqual({ id: 1, plano: { dias_por_semana: 3 } });
   });
 
   it("uploadAnalise sends the video as multipart without forcing JSON content-type", async () => {

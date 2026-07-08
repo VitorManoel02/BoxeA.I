@@ -4,6 +4,7 @@ import type {
   AnamneseOut,
   AnamnesePayload,
   LoginPayload,
+  PlanoTreinoOut,
   RegisterPayload,
   TokenResponse,
   UserOut,
@@ -75,6 +76,20 @@ export function createAnamnese(token: string, payload: AnamnesePayload): Promise
 
 export function getMyAnamnese(token: string): Promise<AnamneseOut> {
   return request<AnamneseOut>("/anamnese/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function gerarPlanoTreino(token: string): Promise<PlanoTreinoOut> {
+  return request<PlanoTreinoOut>("/plano-treino", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getMeuPlanoTreino(token: string): Promise<PlanoTreinoOut> {
+  return request<PlanoTreinoOut>("/plano-treino/me", {
     method: "GET",
     headers: { Authorization: `Bearer ${token}` },
   });

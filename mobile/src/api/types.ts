@@ -52,3 +52,30 @@ export interface AnaliseOut {
   feedback: string[];
   created_at: string;
 }
+
+export interface SessaoTreino {
+  dia: number;
+  foco: string;
+  titulo: string;
+  duracao_min: number;
+  exercicios: string[];
+  exercicios_complementares: string[];
+}
+
+export interface PlanoTreinoData {
+  dias_por_semana: number;
+  objetivo: Goal;
+  nivel_experiencia: ExperienceLevel;
+  sessoes: SessaoTreino[];
+  pontos_de_atencao: string[];
+  aviso_lesao: string | null;
+}
+
+export interface PlanoTreinoOut {
+  id: number;
+  user_id: number;
+  based_on_analise_id: number | null;
+  plano: PlanoTreinoData;
+  created_at: string;
+  updated_at: string;
+}
