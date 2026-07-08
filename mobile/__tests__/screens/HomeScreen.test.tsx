@@ -99,6 +99,40 @@ describe("HomeScreen", () => {
     expect((await findByTestId("stat-modulos-valor")).props.children).toBe("20%");
   });
 
+  it("exibe o calendário mockado da semana com os 7 dias", async () => {
+    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
+
+    const { findByText } = await renderScreen();
+
+    for (const numero of [5, 6, 7, 8, 9, 10, 11]) {
+      expect(await findByText(String(numero))).toBeTruthy();
+    }
+  });
+
+  it("pinta de vermelho os dias em que o treino foi feito", async () => {
+    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
+
+    const { findAllByTestId } = await renderScreen();
+
+    expect(await findAllByTestId(/^dia-\d+-feito$/)).toHaveLength(2);
+  });
+
+  it("sinaliza os dias que passaram sem treino ser registrado", async () => {
+    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
+
+    const { findAllByTestId } = await renderScreen();
+
+    expect(await findAllByTestId(/^dia-\d+-perdido$/)).toHaveLength(1);
+  });
+
+  it("marca o dia de hoje no calendário", async () => {
+    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
+
+    const { findByTestId } = await renderScreen();
+
+    expect(await findByTestId("dia-hoje")).toBeTruthy();
+  });
+
   it("exibe indicador de carregamento enquanto busca o próximo treino", async () => {
     (api.getMeuPlanoTreino as jest.Mock).mockImplementation(
       () => new Promise((resolve) => setTimeout(() => resolve(MOCK_PLANO), 500))

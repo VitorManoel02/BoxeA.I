@@ -18,6 +18,25 @@ const MOCK_DASHBOARD = {
   modulosProgresso: 0.2,
 };
 
+type DiaStatus = "feito" | "perdido" | "futuro";
+
+type DiaSemana = {
+  letra: string;
+  numero: number;
+  status: DiaStatus;
+  hoje?: boolean;
+};
+
+const MOCK_SEMANA: DiaSemana[] = [
+  { letra: "D", numero: 5, status: "feito" },
+  { letra: "S", numero: 6, status: "feito" },
+  { letra: "T", numero: 7, status: "perdido" },
+  { letra: "Q", numero: 8, status: "futuro", hoje: true },
+  { letra: "Q", numero: 9, status: "futuro" },
+  { letra: "S", numero: 10, status: "futuro" },
+  { letra: "S", numero: 11, status: "futuro" },
+];
+
 type Props = {
   navigation?: {
     navigate: (screen: "GravarAnalise" | "Onboarding" | "PlanoTreino" | "Modulos") => void;
@@ -128,6 +147,11 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sua semana</Text>
+          <CalendarioSemana />
+        </View>
+
+        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Próximo treino</Text>
 
           {planoLoading && (
@@ -231,6 +255,44 @@ function StatTile({ testID, valor, label }: { testID: string; valor: string | nu
   );
 }
 
+function CalendarioSemana() {
+  return (
+    <View style={styles.calendarCard}>
+      <View style={styles.calendarRow}>
+        {MOCK_SEMANA.map((dia) => (
+          <View key={dia.numero} style={styles.calendarCol}>
+            <Text style={styles.calendarLetra}>{dia.letra}</Text>
+            <View testID={dia.hoje ? "dia-hoje" : undefined} style={[styles.calendarHalo, dia.hoje && styles.calendarHaloHoje]}>
+              <View
+                testID={`dia-${dia.numero}-${dia.status}`}
+                style={[
+                  styles.calendarDia,
+                  dia.status === "feito" && styles.calendarDiaFeito,
+                  dia.status === "perdido" && styles.calendarDiaPerdido,
+                ]}
+              >
+                <Text style={[styles.calendarDiaTexto, dia.status === "feito" && styles.calendarDiaTextoFeito]}>
+                  {dia.numero}
+                </Text>
+              </View>
+            </View>
+          </View>
+        ))}
+      </View>
+      <View style={styles.calendarLegenda}>
+        <View style={styles.legendaItem}>
+          <View style={[styles.legendaDot, styles.calendarDiaFeito]} />
+          <Text style={styles.legendaTexto}>Treino feito</Text>
+        </View>
+        <View style={styles.legendaItem}>
+          <View style={[styles.legendaDot, styles.calendarDiaPerdido]} />
+          <Text style={styles.legendaTexto}>Sem treino</Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG },
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: BG },
@@ -249,6 +311,36 @@ const styles = StyleSheet.create({
   },
   statValor: { fontSize: 18, fontWeight: "800", color: PRIMARY },
   statLabel: { fontSize: 10, color: "rgba(255,255,255,0.5)", textAlign: "center" },
+
+  calendarCard: { backgroundColor: PANEL, borderRadius: 16, padding: 16 },
+  calendarRow: { flexDirection: "row", justifyContent: "space-between" },
+  calendarCol: { alignItems: "center", gap: 6 },
+  calendarLetra: { fontSize: 11, color: "rgba(255,255,255,0.4)", fontWeight: "700" },
+  calendarHalo: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  calendarHaloHoje: { borderWidth: 1.5, borderColor: PRIMARY },
+  calendarDia: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: "rgba(0,0,0,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  calendarDiaFeito: { backgroundColor: PRIMARY },
+  calendarDiaPerdido: { borderWidth: 1.5, borderColor: PRIMARY, backgroundColor: "rgba(0,0,0,0.45)" },
+  calendarDiaTexto: { fontSize: 11, fontWeight: "700", color: "rgba(255,255,255,0.5)" },
+  calendarDiaTextoFeito: { color: BG },
+
+  calendarLegenda: { flexDirection: "row", gap: 16, marginTop: 14, justifyContent: "center" },
+  legendaItem: { flexDirection: "row", alignItems: "center", gap: 6 },
+  legendaDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: "rgba(0,0,0,0.45)" },
+  legendaTexto: { fontSize: 11, color: "rgba(255,255,255,0.5)" },
 
   section: { marginBottom: 20 },
   sectionTitle: {
