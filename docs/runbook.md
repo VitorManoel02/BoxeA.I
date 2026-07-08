@@ -147,6 +147,13 @@ redesenhadas a partir do Claude Design — ver
 **Atenção:** câmera não funciona em emuladores sem webcam configurada.
 Testar em dispositivo físico real.
 
+**Fatia 4 — Área de Módulos (área criada, sem módulos abertos ainda):**
+1. Na tela de Perfil, tocar na aba inferior **"Módulos"**.
+2. Conferir os 5 módulos, na ordem: Conceitos básicos, Postura,
+   Movimentação de corpo, Movimentação de cabeça, Movimentação com os pés.
+3. Confirmar que nenhum módulo abre ainda (todos com a tag "Em breve") —
+   esperado até o primeiro módulo (Conceitos básicos) ser implementado.
+
 **Fatia 3 — Plano de treino personalizado:**
 1. Na tela de Perfil, tocar em **"Ver meu plano de treino"**.
 2. Sem plano ainda: tocar em "Gerar meu plano" → conferir que o número de

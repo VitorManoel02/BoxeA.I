@@ -16,3 +16,8 @@ export type RootStackParamList = {
   GravarAnalise: undefined;
   ResultadoAnalise: { analise: AnaliseOut };
 };
+
+export type MainTabParamList = {
+  Inicio: undefined;
+  Modulos: undefined;
+};

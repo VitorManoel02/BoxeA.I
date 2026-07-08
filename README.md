@@ -41,7 +41,19 @@ fracos detectados) — tudo por regras determinísticas, sem custo de API de
 IA (ver [docs/decisions/0006-plano-de-treino-regras-deterministicas.md](docs/decisions/0006-plano-de-treino-regras-deterministicas.md)).
 Acessível pela Home ("Ver meu plano de treino").
 
+**Fatia 4 — Área de Módulos: em andamento (área criada, conteúdo pendente).**
+Nova aba "Módulos" na navegação inferior (`MainTabs`, ao lado de "Início"),
+listando os 5 módulos de treino planejados, em ordem: 1) Conceitos básicos
+(todos os golpes), 2) Postura, 3) Movimentação de corpo, 4) Movimentação de
+cabeça, 5) Movimentação com os pés. Por enquanto nenhum módulo pode ser
+aberto (todos marcados "Em breve") — a ideia de cada módulo é pedir um vídeo
+com instruções específicas, analisar os movimentos e gerar um treino
+direcionado para aquele aspecto da técnica do lutador. Próximo passo:
+implementar o primeiro módulo (Conceitos básicos) de ponta a ponta.
+
 **Pendente / próximos passos:**
+- Implementar o conteúdo do módulo "Conceitos básicos" (gravação guiada +
+  análise + treino específico).
 - Persistência do token JWT no mobile entre sessões do app (hoje é só em
   memória).
 - `ResultadoAnaliseScreen` ainda está no visual claro antigo (redesign
