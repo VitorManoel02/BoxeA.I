@@ -301,25 +301,26 @@ export default function OnboardingScreen({ navigation }: Props) {
           </View>
         )}
 
-        {stepKey === "weightClass" && (
-          <View testID="onboarding-step-weightClass" style={styles.stepBlock}>
-            <Text style={styles.stepTitle}>Categoria de peso</Text>
-            <View style={styles.pickerWrapper}>
-              <Picker
-                testID="onboarding-weight-category-picker"
-                selectedValue={weightCategory}
-                onValueChange={setWeightCategory}
-                style={styles.pickerText}
-                dropdownIconColor="#fff"
-                mode="dropdown"
-              >
-                {WEIGHT_CATEGORIES.map((cat) => (
-                  <Picker.Item key={cat.value} label={cat.label} value={cat.value} color="#000" />
-                ))}
-              </Picker>
-            </View>
+        <View
+          testID="onboarding-step-weightClass"
+          style={stepKey === "weightClass" ? styles.stepBlock : styles.hiddenStep}
+        >
+          <Text style={styles.stepTitle}>Categoria de peso</Text>
+          <View style={styles.pickerWrapper}>
+            <Picker
+              testID="onboarding-weight-category-picker"
+              selectedValue={weightCategory}
+              onValueChange={setWeightCategory}
+              style={styles.pickerText}
+              dropdownIconColor="#fff"
+              mode="dropdown"
+            >
+              {WEIGHT_CATEGORIES.map((cat) => (
+                <Picker.Item key={cat.value} label={cat.label} value={cat.value} color="#000" />
+              ))}
+            </Picker>
           </View>
-        )}
+        </View>
 
         {stepKey === "hand" && (
           <View testID="onboarding-step-hand" style={styles.stepBlock}>
@@ -447,6 +448,7 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: PRIMARY },
   content: { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: 28 },
   stepBlock: { width: "100%", alignItems: "center", gap: 16 },
+  hiddenStep: { display: "none" },
   stepTitle: { fontSize: 15, fontWeight: "700", letterSpacing: 1, color: "#fff", textTransform: "uppercase" },
   row: { flexDirection: "row", gap: 14 },
   col: { gap: 12, width: "100%" },
