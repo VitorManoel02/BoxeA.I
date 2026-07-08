@@ -8,6 +8,7 @@ import AuthScreen from "./src/screens/AuthScreen";
 import GravarAnaliseScreen from "./src/screens/GravarAnaliseScreen";
 import HomeScreen from "./src/screens/HomeScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
+import PlanoTreinoScreen from "./src/screens/PlanoTreinoScreen";
 import ResultadoAnaliseScreen from "./src/screens/ResultadoAnaliseScreen";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -20,6 +21,7 @@ export default function App() {
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="AnamneseEstilo" component={AnamneseEstiloScreen} />
         <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="PlanoTreino" component={PlanoTreinoScreen} />
         <Stack.Screen name="GravarAnalise" component={GravarAnaliseScreen} />
         <Stack.Screen name="ResultadoAnalise" component={ResultadoAnaliseScreen} />
       </Stack.Navigator>

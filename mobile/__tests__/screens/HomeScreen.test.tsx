@@ -93,4 +93,13 @@ describe("HomeScreen", () => {
 
     expect(navigate).toHaveBeenCalledWith("Onboarding");
   });
+
+  it("botão 'Ver meu plano de treino' navega para PlanoTreino", async () => {
+    (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
+
+    const { findByTestId, navigate } = await renderScreen();
+    await fireEvent.press(await findByTestId("ver-plano-treino"));
+
+    expect(navigate).toHaveBeenCalledWith("PlanoTreino");
+  });
 });

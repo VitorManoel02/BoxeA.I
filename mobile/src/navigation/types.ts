@@ -12,6 +12,7 @@ export type RootStackParamList = {
     formulario: OnboardingFormulario;
   };
   Home: undefined;
+  PlanoTreino: undefined;
   GravarAnalise: undefined;
   ResultadoAnalise: { analise: AnaliseOut };
 };

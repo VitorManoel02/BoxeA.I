@@ -11,7 +11,7 @@ const BG = "#0b0b0d";
 const PANEL = "#17171a";
 
 type Props = {
-  navigation?: { navigate: (screen: "GravarAnalise" | "Onboarding") => void };
+  navigation?: { navigate: (screen: "GravarAnalise" | "Onboarding" | "PlanoTreino") => void };
 };
 
 function initialsFor(name: string) {
@@ -109,6 +109,14 @@ export default function HomeScreen({ navigation }: Props) {
             onPress={() => navigation.navigate("GravarAnalise")}
           >
             <Text style={styles.ctaBtnText}>Começar a treinar</Text>
+          </Pressable>
+
+          <Pressable
+            testID="ver-plano-treino"
+            style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
+            onPress={() => navigation.navigate("PlanoTreino")}
+          >
+            <Text style={styles.redoBtnText}>Ver meu plano de treino</Text>
           </Pressable>
 
           <Pressable
