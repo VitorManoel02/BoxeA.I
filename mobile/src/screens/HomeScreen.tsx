@@ -1,22 +1,43 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { getMyAnamnese } from "../api/client";
+import { getMe, getMyAnamnese } from "../api/client";
 import { getAccessToken } from "../api/session";
 import { experienceLabel, formatDate, label, WEIGHT_CATEGORY_LABEL } from "../constants/boxe";
-import type { AnamneseOut } from "../api/types";
+import type { AnamneseOut, UserOut } from "../api/types";
+
+const PRIMARY = "#ff3b30";
+const BG = "#0b0b0d";
+const PANEL = "#17171a";
 
 type Props = {
   navigation?: { navigate: (screen: "GravarAnalise" | "Onboarding") => void };
 };
 
+function initialsFor(name: string) {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "B"
+  );
+}
+
 export default function HomeScreen({ navigation }: Props) {
+  const [user, setUser] = useState<UserOut | null>(null);
   const [anamnese, setAnamnese] = useState<AnamneseOut | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getMyAnamnese(getAccessToken() ?? "")
-      .then(setAnamnese)
+    const token = getAccessToken() ?? "";
+    Promise.all([getMe(token), getMyAnamnese(token)])
+      .then(([userData, anamneseData]) => {
+        setUser(userData);
+        setAnamnese(anamneseData);
+      })
       .catch((e: Error) => setError(e.message));
   }, []);
 
@@ -28,7 +49,7 @@ export default function HomeScreen({ navigation }: Props) {
     );
   }
 
-  if (!anamnese) {
+  if (!anamnese || !user) {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={PRIMARY} />
@@ -37,72 +58,69 @@ export default function HomeScreen({ navigation }: Props) {
     );
   }
 
+  const injuryValue = anamnese.has_injury ? anamnese.injury_history || "Sim" : "Não";
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarText}>🥊</Text>
+    <View style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.photo} />
+
+        <View style={styles.avatarBlock}>
+          <View style={styles.avatar}>
+            <Text style={styles.avatarText}>{initialsFor(user.name)}</Text>
+          </View>
+          <Text style={styles.name}>{user.name}</Text>
+          <Text style={styles.email}>{user.email}</Text>
         </View>
-        <Text style={styles.headerTitle}>Perfil do Lutador</Text>
-        <Text style={styles.headerSub}>{WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category}</Text>
-      </View>
 
-      <Section title="Dados Pessoais">
-        <Row label="Data de nascimento" value={formatDate(anamnese.birth_date)} />
-        <Row label="Idade" value={`${anamnese.age} anos`} />
-        <Row label="Sexo" value={label(anamnese.sex)} />
-        <Row label="Mão dominante" value={label(anamnese.dominant_hand)} />
-        <Row label="Objetivo" value={label(anamnese.goal)} />
-        {anamnese.injury_history ? (
-          <Row label="Histórico de lesões" value={anamnese.injury_history} />
-        ) : null}
-      </Section>
+        <View style={styles.content}>
+          <Section title="Perfil físico">
+            <Row label="Gênero" value={label(anamnese.sex)} />
+            <Row label="Idade" value={`${anamnese.age} anos`} />
+            <Row label="Altura" value={`${anamnese.height_cm} cm`} />
+            <Row label="Peso" value={`${anamnese.weight_kg} kg`} />
+            <Row label="Data de nascimento" value={formatDate(anamnese.birth_date)} isLast />
+          </Section>
 
-      <Section title="Medidas & Experiência">
-        <Row label="Peso" value={`${anamnese.weight_kg} kg`} />
-        <Row label="Altura" value={`${anamnese.height_cm} cm`} />
-        <Row label="Categoria" value={WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category} />
-        <Row label="Experiência" value={experienceLabel(anamnese.experience_level)} />
-      </Section>
+          <Section title="Perfil de boxe">
+            <Row
+              label="Categoria de peso"
+              value={WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category}
+            />
+            <Row label="Mão dominante" value={label(anamnese.dominant_hand)} />
+            <Row label="Experiência" value={experienceLabel(anamnese.experience_level)} />
+            <Row label="Objetivo" value={label(anamnese.goal)} />
+            <Row label="Lesões" value={injuryValue} isLast />
+          </Section>
 
-      <Section title="Estilo de Luta">
-        <StyleCard
-          icon="📏"
-          question="Distância preferida"
-          answer={label(anamnese.preferred_distance)}
-        />
-        <StyleCard
-          icon="💥"
-          question="Comportamento sob pressão"
-          answer={label(anamnese.pressure_behavior)}
-        />
-        <StyleCard
-          icon="⭐"
-          question="Característica predominante"
-          answer={label(anamnese.predominant_trait)}
-        />
-      </Section>
+          <Section title="Estilo de luta">
+            <Row label="Distância preferida" value={label(anamnese.preferred_distance)} />
+            <Row label="Sob pressão" value={label(anamnese.pressure_behavior)} />
+            <Row label="Característica" value={label(anamnese.predominant_trait)} isLast />
+          </Section>
+        </View>
+      </ScrollView>
 
       {navigation && (
-        <Pressable
-          testID="analisar-tecnica"
-          style={({ pressed }) => [styles.analyzeBtn, pressed && styles.analyzeBtnPressed]}
-          onPress={() => navigation.navigate("GravarAnalise")}
-        >
-          <Text style={styles.analyzeBtnText}>🎥  Analisar minha técnica</Text>
-        </Pressable>
-      )}
+        <View style={styles.footer}>
+          <Pressable
+            testID="comecar-treinar"
+            style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
+            onPress={() => navigation.navigate("GravarAnalise")}
+          >
+            <Text style={styles.ctaBtnText}>Começar a treinar</Text>
+          </Pressable>
 
-      {navigation && (
-        <Pressable
-          testID="refazer-anamnese"
-          style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
-          onPress={() => navigation.navigate("Onboarding")}
-        >
-          <Text style={styles.redoBtnText}>Refazer anamnese</Text>
-        </Pressable>
+          <Pressable
+            testID="refazer-anamnese"
+            style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
+            onPress={() => navigation.navigate("Onboarding")}
+          >
+            <Text style={styles.redoBtnText}>Refazer anamnese</Text>
+          </Pressable>
+        </View>
       )}
-    </ScrollView>
+    </View>
   );
 }
 
@@ -115,121 +133,85 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Row({ label: lbl, value }: { label: string; value: string }) {
+function Row({ label: lbl, value, isLast }: { label: string; value: string; isLast?: boolean }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, isLast && styles.rowLast]}>
       <Text style={styles.rowLabel}>{lbl}</Text>
       <Text style={styles.rowValue}>{value}</Text>
     </View>
   );
 }
 
-function StyleCard({ icon, question, answer }: { icon: string; question: string; answer: string }) {
-  return (
-    <View style={styles.styleCard}>
-      <Text style={styles.styleIcon}>{icon}</Text>
-      <View style={styles.styleCardText}>
-        <Text style={styles.styleQuestion}>{question}</Text>
-        <Text style={styles.styleAnswer}>{answer}</Text>
-      </View>
-    </View>
-  );
-}
-
-const PRIMARY = "#C62828";
-const PRIMARY_LIGHT = "#FFEBEE";
-
 const styles = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24 },
-  loadingText: { color: "#666", fontSize: 15, marginTop: 8 },
+  screen: { flex: 1, backgroundColor: BG },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: BG },
+  loadingText: { color: "rgba(255,255,255,0.6)", fontSize: 15, marginTop: 8 },
   errorText: { color: PRIMARY, fontSize: 15, textAlign: "center" },
-  container: { paddingBottom: 40, backgroundColor: "#f5f5f5" },
-  analyzeBtn: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    backgroundColor: PRIMARY,
-    borderRadius: 10,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  analyzeBtnPressed: { backgroundColor: "#8E0000" },
-  analyzeBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
+  container: { paddingBottom: 20 },
 
-  redoBtn: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: "center",
-    borderWidth: 1.5,
-    borderColor: PRIMARY,
+  photo: {
+    height: 140,
+    backgroundColor: "#232326",
   },
-  redoBtnPressed: { backgroundColor: PRIMARY_LIGHT },
-  redoBtnText: { color: PRIMARY, fontWeight: "700", fontSize: 14 },
-
-  header: {
-    backgroundColor: PRIMARY,
-    alignItems: "center",
-    paddingVertical: 32,
-    paddingHorizontal: 20,
-    gap: 8,
-  },
+  avatarBlock: { alignItems: "center", gap: 4, marginTop: -40 },
   avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: "rgba(255,255,255,0.2)",
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: PANEL,
+    borderWidth: 3,
+    borderColor: PRIMARY,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 4,
   },
-  avatarText: { fontSize: 36 },
-  headerTitle: { fontSize: 22, fontWeight: "700", color: "#fff" },
-  headerSub: { fontSize: 14, color: "rgba(255,255,255,0.85)" },
+  avatarText: { fontSize: 26, fontWeight: "800", color: PRIMARY },
+  name: { fontSize: 18, fontWeight: "700", color: "#fff", marginTop: 8 },
+  email: { fontSize: 12, color: "rgba(255,255,255,0.5)" },
 
-  section: { marginTop: 20, paddingHorizontal: 16 },
+  content: { paddingHorizontal: 24, paddingTop: 20 },
+  section: { marginBottom: 20 },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: "#888",
+    fontSize: 11,
+    letterSpacing: 1.5,
+    color: PRIMARY,
     textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 8,
+    fontWeight: "700",
+    marginBottom: 10,
   },
-  sectionCard: {
-    backgroundColor: "#fff",
-    borderRadius: 12,
-    overflow: "hidden",
-    elevation: 1,
-    shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-  },
+  sectionCard: { backgroundColor: PANEL, borderRadius: 16, overflow: "hidden" },
 
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#eee",
-  },
-  rowLabel: { fontSize: 14, color: "#555", flex: 1 },
-  rowValue: { fontSize: 14, fontWeight: "600", color: "#1a1a1a", flexShrink: 1, textAlign: "right" },
-
-  styleCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 14,
+    gap: 12,
     paddingVertical: 14,
     paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#eee",
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255,255,255,0.06)",
   },
-  styleIcon: { fontSize: 28 },
-  styleCardText: { flex: 1 },
-  styleQuestion: { fontSize: 12, color: "#888", marginBottom: 2 },
-  styleAnswer: { fontSize: 15, fontWeight: "700", color: PRIMARY },
+  rowLast: { borderBottomWidth: 0 },
+  rowLabel: { fontSize: 13, color: "rgba(255,255,255,0.55)" },
+  rowValue: { fontSize: 13, fontWeight: "600", color: "#fff", textAlign: "right" },
+
+  footer: { padding: 24, paddingTop: 12, gap: 10 },
+  ctaBtn: {
+    height: 54,
+    borderRadius: 18,
+    backgroundColor: PRIMARY,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ctaBtnPressed: { backgroundColor: "#e0102e" },
+  ctaBtnText: { fontSize: 14, fontWeight: "800", letterSpacing: 1.5, color: BG, textTransform: "uppercase" },
+
+  redoBtn: {
+    height: 48,
+    borderRadius: 18,
+    borderWidth: 1.5,
+    borderColor: PRIMARY,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  redoBtnPressed: { backgroundColor: "rgba(255,59,48,0.12)" },
+  redoBtnText: { fontSize: 13, fontWeight: "700", color: PRIMARY },
 });

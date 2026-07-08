@@ -58,6 +58,13 @@ export function login(payload: LoginPayload): Promise<TokenResponse> {
   });
 }
 
+export function getMe(token: string): Promise<UserOut> {
+  return request<UserOut>("/auth/me", {
+    method: "GET",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function createAnamnese(token: string, payload: AnamnesePayload): Promise<AnamneseOut> {
   return request<AnamneseOut>("/anamnese", {
     method: "POST",

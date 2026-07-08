@@ -8,6 +8,8 @@ import HomeScreen from "../../src/screens/HomeScreen";
 jest.mock("../../src/api/client");
 jest.mock("../../src/api/session");
 
+const MOCK_USER = { id: 1, email: "lutador@example.com", name: "Lutador Teste" };
+
 const MOCK_ANAMNESE = {
   id: 1,
   user_id: 1,
@@ -28,21 +30,25 @@ const MOCK_ANAMNESE = {
 };
 
 async function renderScreen() {
-  const utils = await render(<HomeScreen />);
-  return utils;
+  const navigate = jest.fn();
+  const utils = await render(<HomeScreen navigation={{ navigate } as any} />);
+  return { ...utils, navigate };
 }
 
 describe("HomeScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (session.getAccessToken as jest.Mock).mockReturnValue("token-abc");
+    (api.getMe as jest.Mock).mockResolvedValue(MOCK_USER);
   });
 
-  it("exibe os dados da anamnese após carregar", async () => {
+  it("exibe os dados do perfil após carregar", async () => {
     (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
 
     const { findByText, findAllByText } = await renderScreen();
 
+    expect(await findByText("Lutador Teste")).toBeTruthy();
+    expect(await findByText("lutador@example.com")).toBeTruthy();
     expect(await findByText("Masculino")).toBeTruthy();
     expect(await findAllByText(/leve/i)).not.toHaveLength(0);
     expect(await findByText("Destro")).toBeTruthy();
@@ -70,11 +76,19 @@ describe("HomeScreen", () => {
     await waitFor(() => expect(api.getMyAnamnese).toHaveBeenCalled());
   });
 
+  it("botão 'Começar a treinar' navega para GravarAnalise", async () => {
+    (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
+
+    const { findByTestId, navigate } = await renderScreen();
+    await fireEvent.press(await findByTestId("comecar-treinar"));
+
+    expect(navigate).toHaveBeenCalledWith("GravarAnalise");
+  });
+
   it("permite refazer a anamnese, navegando para Onboarding", async () => {
     (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
-    const navigate = jest.fn();
 
-    const { findByTestId } = await render(<HomeScreen navigation={{ navigate } as any} />);
+    const { findByTestId, navigate } = await renderScreen();
     await fireEvent.press(await findByTestId("refazer-anamnese"));
 
     expect(navigate).toHaveBeenCalledWith("Onboarding");

@@ -2,6 +2,7 @@ import {
   createAnamnese,
   getAnalise,
   getAnalises,
+  getMe,
   getMyAnamnese,
   login,
   register,
@@ -104,6 +105,22 @@ describe("api client", () => {
       expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
     );
     expect(result).toEqual({ id: 1, main_goal: "competir" });
+  });
+
+  it("getMe fetches /auth/me with the bearer token", async () => {
+    (globalThis.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: 1, email: "a@a.com", name: "A" }),
+    });
+
+    const result = await getMe("token-123");
+
+    expect(globalThis.fetch).toHaveBeenCalledWith(
+      expect.stringContaining("/auth/me"),
+      expect.objectContaining({ method: "GET", headers: expect.objectContaining({ Authorization: "Bearer token-123" }) })
+    );
+    expect(result).toEqual({ id: 1, email: "a@a.com", name: "A" });
   });
 
   it("uploadAnalise sends the video as multipart without forcing JSON content-type", async () => {
