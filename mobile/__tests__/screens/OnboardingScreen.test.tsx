@@ -94,4 +94,21 @@ describe("OnboardingScreen", () => {
     await fireEvent.press(getByTestId("onboarding-back"));
     expect(getByTestId("onboarding-step-gender")).toBeTruthy();
   });
+
+  it("mostra os valores vizinhos apagados ao lado da idade e atualiza ao incrementar", async () => {
+    const { getByTestId, getByText } = await renderScreen();
+
+    await fireEvent.press(getByTestId("onboarding-gender-m"));
+    await goNext(getByTestId);
+
+    expect(getByTestId("onboarding-age-value").props.children).toBe("25");
+    expect(getByText("24")).toBeTruthy();
+    expect(getByText("26")).toBeTruthy();
+
+    await fireEvent.press(getByTestId("onboarding-age-inc"));
+
+    expect(getByTestId("onboarding-age-value").props.children).toBe("26");
+    expect(getByText("25")).toBeTruthy();
+    expect(getByText("27")).toBeTruthy();
+  });
 });

@@ -1,7 +1,7 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { Picker } from "@react-native-picker/picker";
-import React, { useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { EXPERIENCE_LEVELS, GOALS, WEIGHT_CATEGORIES, formatDate } from "../constants/boxe";
 import type { OnboardingFormulario } from "../navigation/types";
@@ -28,6 +28,55 @@ type Hand = "destro" | "canhoto";
 
 function clamp(v: number, lo: number, hi: number) {
   return Math.max(lo, Math.min(hi, v));
+}
+
+function Stepper({
+  value,
+  minusLabel,
+  plusLabel,
+  onDec,
+  onInc,
+  decTestID,
+  incTestID,
+  valueTestID,
+}: {
+  value: string;
+  minusLabel: string;
+  plusLabel: string;
+  onDec: () => void;
+  onInc: () => void;
+  decTestID: string;
+  incTestID: string;
+  valueTestID: string;
+}) {
+  const anim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    anim.setValue(0);
+    Animated.timing(anim, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [anim, value]);
+
+  const opacity = anim;
+  const translateY = anim.interpolate({ inputRange: [0, 1], outputRange: [8, 0] });
+
+  return (
+    <View style={styles.stepperRow}>
+      <Pressable testID={decTestID} onPress={onDec}>
+        <Text style={styles.stepperBtn}>‹</Text>
+      </Pressable>
+      <Text style={styles.stepperNeighbor}>{minusLabel}</Text>
+      <Animated.Text
+        testID={valueTestID}
+        style={[styles.stepperValue, { opacity, transform: [{ translateY }] }]}
+      >
+        {value}
+      </Animated.Text>
+      <Text style={styles.stepperNeighbor}>{plusLabel}</Text>
+      <Pressable testID={incTestID} onPress={onInc}>
+        <Text style={styles.stepperBtn}>›</Text>
+      </Pressable>
+    </View>
+  );
 }
 
 type Props = {
@@ -141,50 +190,40 @@ export default function OnboardingScreen({ navigation }: Props) {
         {stepKey === "age" && (
           <View testID="onboarding-step-age" style={styles.stepBlock}>
             <Text style={styles.stepTitle}>Idade</Text>
-            <View style={styles.stepperRow}>
-              <Pressable
-                testID="onboarding-age-dec"
-                onPress={() => setAge((a) => clamp(a - 1, 14, 80))}
-              >
-                <Text style={styles.stepperBtn}>‹</Text>
-              </Pressable>
-              <Text testID="onboarding-age-value" style={styles.stepperValue}>
-                {age}
-              </Text>
-              <Pressable
-                testID="onboarding-age-inc"
-                onPress={() => setAge((a) => clamp(a + 1, 14, 80))}
-              >
-                <Text style={styles.stepperBtn}>›</Text>
-              </Pressable>
-            </View>
+            <Stepper
+              value={String(age)}
+              minusLabel={String(age - 1)}
+              plusLabel={String(age + 1)}
+              onDec={() => setAge((a) => clamp(a - 1, 14, 80))}
+              onInc={() => setAge((a) => clamp(a + 1, 14, 80))}
+              decTestID="onboarding-age-dec"
+              incTestID="onboarding-age-inc"
+              valueTestID="onboarding-age-value"
+            />
           </View>
         )}
 
         {stepKey === "height" && (
           <View testID="onboarding-step-height" style={styles.stepBlock}>
             <Text style={styles.stepTitle}>Altura</Text>
-            <View style={styles.stepperRow}>
-              <Pressable
-                testID="onboarding-height-dec"
-                onPress={() =>
-                  setHeightCm((h) => clamp(h - (heightUnit === "cm" ? 1 : 2.54), 120, 220))
-                }
-              >
-                <Text style={styles.stepperBtn}>‹</Text>
-              </Pressable>
-              <Text testID="onboarding-height-value" style={styles.stepperValue}>
-                {heightUnit === "cm" ? Math.round(heightCm) : ftLabel(heightCm)}
-              </Text>
-              <Pressable
-                testID="onboarding-height-inc"
-                onPress={() =>
-                  setHeightCm((h) => clamp(h + (heightUnit === "cm" ? 1 : 2.54), 120, 220))
-                }
-              >
-                <Text style={styles.stepperBtn}>›</Text>
-              </Pressable>
-            </View>
+            <Stepper
+              value={heightUnit === "cm" ? String(Math.round(heightCm)) : ftLabel(heightCm)}
+              minusLabel={
+                heightUnit === "cm" ? String(Math.round(heightCm) - 1) : ftLabel(heightCm - 2.54)
+              }
+              plusLabel={
+                heightUnit === "cm" ? String(Math.round(heightCm) + 1) : ftLabel(heightCm + 2.54)
+              }
+              onDec={() =>
+                setHeightCm((h) => clamp(h - (heightUnit === "cm" ? 1 : 2.54), 120, 220))
+              }
+              onInc={() =>
+                setHeightCm((h) => clamp(h + (heightUnit === "cm" ? 1 : 2.54), 120, 220))
+              }
+              decTestID="onboarding-height-dec"
+              incTestID="onboarding-height-inc"
+              valueTestID="onboarding-height-value"
+            />
             <Pressable
               testID="onboarding-height-unit-toggle"
               onPress={() => setHeightUnit((u) => (u === "cm" ? "ft" : "cm"))}
@@ -199,29 +238,30 @@ export default function OnboardingScreen({ navigation }: Props) {
         {stepKey === "weight" && (
           <View testID="onboarding-step-weight" style={styles.stepBlock}>
             <Text style={styles.stepTitle}>Peso</Text>
-            <View style={styles.stepperRow}>
-              <Pressable
-                testID="onboarding-weight-dec"
-                onPress={() =>
-                  setWeightKg((w) => clamp(w - (weightUnit === "kg" ? 1 : 0.453592), 30, 200))
-                }
-              >
-                <Text style={styles.stepperBtn}>‹</Text>
-              </Pressable>
-              <Text testID="onboarding-weight-value" style={styles.stepperValue}>
-                {weightUnit === "kg"
-                  ? Math.round(weightKg)
-                  : Math.round(weightKg / 0.453592)}
-              </Text>
-              <Pressable
-                testID="onboarding-weight-inc"
-                onPress={() =>
-                  setWeightKg((w) => clamp(w + (weightUnit === "kg" ? 1 : 0.453592), 30, 200))
-                }
-              >
-                <Text style={styles.stepperBtn}>›</Text>
-              </Pressable>
-            </View>
+            <Stepper
+              value={String(
+                weightUnit === "kg" ? Math.round(weightKg) : Math.round(weightKg / 0.453592)
+              )}
+              minusLabel={String(
+                weightUnit === "kg"
+                  ? Math.round(weightKg) - 1
+                  : Math.round(weightKg / 0.453592) - 1
+              )}
+              plusLabel={String(
+                weightUnit === "kg"
+                  ? Math.round(weightKg) + 1
+                  : Math.round(weightKg / 0.453592) + 1
+              )}
+              onDec={() =>
+                setWeightKg((w) => clamp(w - (weightUnit === "kg" ? 1 : 0.453592), 30, 200))
+              }
+              onInc={() =>
+                setWeightKg((w) => clamp(w + (weightUnit === "kg" ? 1 : 0.453592), 30, 200))
+              }
+              decTestID="onboarding-weight-dec"
+              incTestID="onboarding-weight-inc"
+              valueTestID="onboarding-weight-value"
+            />
             <Pressable
               testID="onboarding-weight-unit-toggle"
               onPress={() => setWeightUnit((u) => (u === "kg" ? "lbs" : "kg"))}
@@ -269,9 +309,11 @@ export default function OnboardingScreen({ navigation }: Props) {
                 testID="onboarding-weight-category-picker"
                 selectedValue={weightCategory}
                 onValueChange={setWeightCategory}
+                style={styles.pickerText}
+                dropdownIconColor="#fff"
               >
                 {WEIGHT_CATEGORIES.map((cat) => (
-                  <Picker.Item key={cat.value} label={cat.label} value={cat.value} />
+                  <Picker.Item key={cat.value} label={cat.label} value={cat.value} color="#fff" />
                 ))}
               </Picker>
             </View>
@@ -283,18 +325,18 @@ export default function OnboardingScreen({ navigation }: Props) {
             <Text style={styles.stepTitle}>Mão dominante</Text>
             <View style={styles.row}>
               <Pressable
-                testID="onboarding-hand-destro"
-                onPress={() => setHand("destro")}
-                style={[styles.optionCard, hand === "destro" && styles.optionCardSelected]}
-              >
-                <Text style={styles.optionCardText}>Destro</Text>
-              </Pressable>
-              <Pressable
                 testID="onboarding-hand-canhoto"
                 onPress={() => setHand("canhoto")}
                 style={[styles.optionCard, hand === "canhoto" && styles.optionCardSelected]}
               >
                 <Text style={styles.optionCardText}>Canhoto</Text>
+              </Pressable>
+              <Pressable
+                testID="onboarding-hand-destro"
+                onPress={() => setHand("destro")}
+                style={[styles.optionCard, hand === "destro" && styles.optionCardSelected]}
+              >
+                <Text style={styles.optionCardText}>Destro</Text>
               </Pressable>
             </View>
           </View>
@@ -333,7 +375,7 @@ export default function OnboardingScreen({ navigation }: Props) {
                   onPress={() => setGoal(opt.value)}
                   style={[styles.optionCardHalf, goal === opt.value && styles.optionCardSelected]}
                 >
-                  <Text style={styles.optionCardText}>{opt.label}</Text>
+                  <Text style={styles.optionCardTextSmall}>{opt.label}</Text>
                 </Pressable>
               ))}
             </View>
@@ -425,12 +467,18 @@ const styles = StyleSheet.create({
   stepperRow: { flexDirection: "row", alignItems: "center", gap: 26 },
   stepperBtn: { fontSize: 22, color: "rgba(255,255,255,0.55)", padding: 8 },
   stepperValue: { fontSize: 38, fontWeight: "700", color: PRIMARY, minWidth: 56, textAlign: "center" },
+  stepperNeighbor: {
+    fontSize: 22,
+    color: "rgba(255,255,255,0.35)",
+    minWidth: 36,
+    textAlign: "center",
+  },
   unitToggle: { fontSize: 12, color: "rgba(255,255,255,0.55)" },
 
   dateInput: {
     width: "100%",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderWidth: 1.5,
+    borderColor: PRIMARY,
     borderRadius: 14,
     padding: 16,
     backgroundColor: PANEL,
@@ -440,12 +488,13 @@ const styles = StyleSheet.create({
 
   pickerWrapper: {
     width: "100%",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.12)",
+    borderWidth: 1.5,
+    borderColor: PRIMARY,
     borderRadius: 14,
     backgroundColor: PANEL,
     overflow: "hidden",
   },
+  pickerText: { color: "#fff" },
 
   optionCard: {
     flex: 1,
@@ -467,7 +516,8 @@ const styles = StyleSheet.create({
   },
   optionCardHalf: {
     width: "47%",
-    padding: 18,
+    paddingVertical: 18,
+    paddingHorizontal: 8,
     borderRadius: 18,
     backgroundColor: PANEL,
     borderWidth: 1.5,
@@ -475,6 +525,7 @@ const styles = StyleSheet.create({
   },
   optionCardSelected: { backgroundColor: "rgba(255,59,48,0.16)", borderColor: PRIMARY },
   optionCardText: { fontSize: 15, fontWeight: "600", color: "#fff" },
+  optionCardTextSmall: { fontSize: 13, fontWeight: "600", color: "#fff", textAlign: "center" },
   optionCardDesc: { fontSize: 12, color: "rgba(255,255,255,0.55)", marginTop: 2 },
 
   textarea: {

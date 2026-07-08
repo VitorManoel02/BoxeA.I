@@ -36,14 +36,29 @@ describe("AnamneseEstiloScreen", () => {
     (session.getAccessToken as jest.Mock).mockReturnValue("token-abc");
   });
 
-  it("envia a anamnese completa e navega para Home", async () => {
+  it("não avança do passo de distância sem selecionar uma opção", async () => {
+    const { getByTestId, navigate } = await renderScreen();
+
+    await fireEvent.press(getByTestId("estilo-next"));
+
+    expect(getByTestId("estilo-step-distance")).toBeTruthy();
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it("percorre os 3 passos, envia a anamnese completa e navega para Home", async () => {
     (api.createAnamnese as jest.Mock).mockResolvedValue({ id: 1 });
     const { getByTestId, navigate } = await renderScreen();
 
-    await fireEvent.press(getByTestId("estilo-preferred_distance-curta"));
-    await fireEvent.press(getByTestId("estilo-pressure_behavior-avanca"));
-    await fireEvent.press(getByTestId("estilo-predominant_trait-potencia"));
-    await fireEvent.press(getByTestId("anamnese-estilo-submit"));
+    await fireEvent.press(getByTestId("estilo-distance-curta"));
+    await fireEvent.press(getByTestId("estilo-next"));
+
+    expect(getByTestId("estilo-step-pressure")).toBeTruthy();
+    await fireEvent.press(getByTestId("estilo-pressure-avanca"));
+    await fireEvent.press(getByTestId("estilo-next"));
+
+    expect(getByTestId("estilo-step-trait")).toBeTruthy();
+    await fireEvent.press(getByTestId("estilo-trait-potencia"));
+    await fireEvent.press(getByTestId("estilo-next"));
 
     await waitFor(() => {
       expect(api.createAnamnese).toHaveBeenCalledWith("token-abc", {
@@ -56,13 +71,29 @@ describe("AnamneseEstiloScreen", () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("Home"));
   });
 
-  it("não envia se alguma pergunta de estilo não foi respondida", async () => {
-    const { getByTestId, navigate } = await renderScreen();
+  it("permite voltar um passo", async () => {
+    const { getByTestId } = await renderScreen();
 
-    await fireEvent.press(getByTestId("estilo-preferred_distance-curta"));
-    await fireEvent.press(getByTestId("anamnese-estilo-submit"));
+    await fireEvent.press(getByTestId("estilo-distance-curta"));
+    await fireEvent.press(getByTestId("estilo-next"));
+    expect(getByTestId("estilo-step-pressure")).toBeTruthy();
 
-    expect(api.createAnamnese).not.toHaveBeenCalled();
+    await fireEvent.press(getByTestId("estilo-back"));
+    expect(getByTestId("estilo-step-distance")).toBeTruthy();
+  });
+
+  it("exibe erro da API sem navegar", async () => {
+    (api.createAnamnese as jest.Mock).mockRejectedValue(new Error("Anamnese já cadastrada"));
+    const { getByTestId, findByText, navigate } = await renderScreen();
+
+    await fireEvent.press(getByTestId("estilo-distance-curta"));
+    await fireEvent.press(getByTestId("estilo-next"));
+    await fireEvent.press(getByTestId("estilo-pressure-avanca"));
+    await fireEvent.press(getByTestId("estilo-next"));
+    await fireEvent.press(getByTestId("estilo-trait-potencia"));
+    await fireEvent.press(getByTestId("estilo-next"));
+
+    expect(await findByText("Anamnese já cadastrada")).toBeTruthy();
     expect(navigate).not.toHaveBeenCalled();
   });
 });
