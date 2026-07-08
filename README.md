@@ -34,13 +34,22 @@ escuro/vermelho, a partir de telas desenhadas no Claude Design):
 upload → extração de métricas de pose (MediaPipe) no backend → feedback
 textual baseado em regras.
 
+**Fatia 3 — Plano de treino personalizado: concluída.** A partir da
+anamnese + última análise técnica, gera um plano semanal (dias de treino,
+foco de cada sessão, exercícios, drills complementares para os pontos
+fracos detectados) — tudo por regras determinísticas, sem custo de API de
+IA (ver [docs/decisions/0006-plano-de-treino-regras-deterministicas.md](docs/decisions/0006-plano-de-treino-regras-deterministicas.md)).
+Acessível pela Home ("Ver meu plano de treino").
+
 **Pendente / próximos passos:**
-- Plano de treino personalizado gerado a partir do perfil + análise (ainda
-  não iniciado).
 - Persistência do token JWT no mobile entre sessões do app (hoje é só em
   memória).
+- `ResultadoAnaliseScreen` ainda está no visual claro antigo (redesign
+  pendente).
+- Atalho para regenerar o plano de treino direto após uma nova análise
+  (hoje precisa voltar pra Home e tocar em "Ver meu plano de treino").
 - Ver [docs/decisions/0005-redesign-ui-onboarding-anamnese.md](docs/decisions/0005-redesign-ui-onboarding-anamnese.md)
-  para detalhes do redesign mais recente e pendências conhecidas.
+  para detalhes do redesign de UI e pendências conhecidas.
 
 ## Rodando o projeto
 

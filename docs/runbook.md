@@ -147,6 +147,17 @@ redesenhadas a partir do Claude Design — ver
 **Atenção:** câmera não funciona em emuladores sem webcam configurada.
 Testar em dispositivo físico real.
 
+**Fatia 3 — Plano de treino personalizado:**
+1. Na tela de Perfil, tocar em **"Ver meu plano de treino"**.
+2. Sem plano ainda: tocar em "Gerar meu plano" → conferir que o número de
+   dias/semana bate com o nível de experiência da anamnese e o foco das
+   sessões bate com o objetivo.
+3. Se já tiver feito uma análise de técnica com algum problema (ex: guarda
+   aberta), conferir que aparece a seção "Pontos de atenção" e um drill
+   complementar na primeira sessão de técnica.
+4. Tocar em "Atualizar plano" → conferir que regenera sem duplicar
+   registro (mesmo `id`).
+
 ## Observações
 
 - Testes do backend usam SQLite em memória (não há Postgres/Docker
