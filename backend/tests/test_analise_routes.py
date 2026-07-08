@@ -4,13 +4,15 @@ from app.routers.analise import get_extrair_metricas
 
 ANAMNESE_PAYLOAD = {
     "birth_date": "1995-05-20",
+    "age": 30,
     "sex": "masculino",
     "weight_kg": 70.5,
     "height_cm": 175,
     "weight_category": "leve",
-    "experience_months": 18,
+    "experience_level": "intermediario",
     "dominant_hand": "destro",
-    "main_goal": "competir",
+    "has_injury": False,
+    "goal": "competir",
     "preferred_distance": "curta",
     "pressure_behavior": "avanca",
     "predominant_trait": "potencia",

@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import Date, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -14,14 +14,16 @@ class Anamnese(Base):
 
     # Formulário
     birth_date: Mapped[datetime.date] = mapped_column(Date, nullable=False)
+    age: Mapped[int] = mapped_column(Integer, nullable=False)
     sex: Mapped[str] = mapped_column(String(50), nullable=False)
     weight_kg: Mapped[float] = mapped_column(Float, nullable=False)
     height_cm: Mapped[float] = mapped_column(Float, nullable=False)
     weight_category: Mapped[str] = mapped_column(String(50), nullable=False)
-    experience_months: Mapped[int] = mapped_column(Integer, nullable=False)
+    experience_level: Mapped[str] = mapped_column(String(20), nullable=False)
     dominant_hand: Mapped[str] = mapped_column(String(20), nullable=False)
+    has_injury: Mapped[bool] = mapped_column(Boolean, nullable=False)
     injury_history: Mapped[str | None] = mapped_column(Text, nullable=True)
-    main_goal: Mapped[str] = mapped_column(String(100), nullable=False)
+    goal: Mapped[str] = mapped_column(String(20), nullable=False)
 
     # Perguntas de estilo de luta
     preferred_distance: Mapped[str] = mapped_column(String(20), nullable=False)

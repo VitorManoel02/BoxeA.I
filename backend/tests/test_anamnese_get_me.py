@@ -10,7 +10,7 @@ def test_get_my_anamnese_returns_saved_data(client):
     assert response.status_code == 200
     body = response.json()
     assert body["weight_category"] == "leve"
-    assert body["main_goal"] == "competir"
+    assert body["goal"] == "competir"
 
 
 def test_get_my_anamnese_returns_404_when_not_created(client):
