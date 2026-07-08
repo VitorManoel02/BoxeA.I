@@ -54,6 +54,20 @@ uvicorn app.main:app --reload
 A API sobe em `http://localhost:8000`. Docs interativas em
 `http://localhost:8000/docs`.
 
+**Atenção — `--reload` não é confiável neste projeto.** O repositório vive
+dentro de uma pasta sincronizada pelo OneDrive
+(`OneDrive\Área de Trabalho\Bage`), e o WatchFiles do uvicorn às vezes não
+detecta mudanças em arquivos dentro de `app/` (só em `tests/`, por algum
+motivo). Já aconteceu de editar uma rota, rodar os testes localmente (que
+passam, pois usam `TestClient` direto, sem depender do processo do
+servidor), e o app continuar batendo no comportamento antigo porque o
+servidor rodando não recarregou. Se mexer no backend e o app não refletir a
+mudança, **mate o processo e suba de novo sem depender do reload**:
+
+```bash
+uvicorn app.main:app --host 0.0.0.0 --port 8000
+```
+
 Rodar a suíte de testes (usa SQLite em memória, não toca no banco local):
 
 ```bash
@@ -106,13 +120,22 @@ npx tsc --noEmit
 
 ## Fluxo de teste manual ponta a ponta
 
-**Fatia 1 — Cadastro + Anamnese:**
+**Fatia 1 — Cadastro + Anamnese** (telas com visual escuro/vermelho,
+redesenhadas a partir do Claude Design — ver
+[docs/decisions/0005-redesign-ui-onboarding-anamnese.md](decisions/0005-redesign-ui-onboarding-anamnese.md)):
 1. Subir backend e mobile.
-2. Cadastrar → Login → preencher anamnese completa → tela de Perfil mostrando
-   os dados do lutador.
+2. Tela **Auth** (aba "Criar conta") → cadastra e loga automaticamente →
+   como é usuário novo (sem anamnese), vai direto pro **Onboarding** (wizard
+   de 10 passos) → ao concluir, vai pro wizard de **Estilo de Luta** (3
+   passos) → termina na tela de **Perfil do Lutador**.
+3. Deslogar e logar de novo com a mesma conta (aba "Entrar") — como já tem
+   anamnese, deve pular o Onboarding e cair direto no Perfil do Lutador.
+4. No Perfil, tocar em "Refazer anamnese" → refazer o wizard com respostas
+   diferentes → confirmar que os dados no Perfil foram atualizados (não deve
+   dar erro de "anamnese já cadastrada").
 
 **Fatia 2 — Análise de técnica:**
-1. Na tela de Perfil, tocar em **"Analisar minha técnica"**.
+1. Na tela de Perfil, tocar em **"Começar a treinar"**.
 2. Conceder permissões de câmera e microfone.
 3. Gravar uma sequência de ~5-8 segundos com o corpo visível, iluminação
    razoável.
@@ -132,3 +155,8 @@ Testar em dispositivo físico real.
 - O token JWT do mobile é mantido apenas em memória (`src/api/session.ts`),
   ou seja, se perde ao fechar o app. Persistência (ex: `expo-secure-store`)
   fica para uma iteração futura, fora do escopo desta fatia.
+- Fluxo de design: o usuário desenha telas no Claude Design e exporta pra
+  `front/` (zip ou "Send to Claude Code Web"). Depois de uma tela ser
+  reimplementada em `mobile/src/screens/`, os arquivos `.dc.html`
+  correspondentes em `front/` são apagados — `front/` só deve conter export
+  ainda pendente de implementação, nunca fica com telas já integradas.
