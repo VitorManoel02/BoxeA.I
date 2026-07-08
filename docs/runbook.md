@@ -127,15 +127,15 @@ redesenhadas a partir do Claude Design — ver
 2. Tela **Auth** (aba "Criar conta") → cadastra e loga automaticamente →
    como é usuário novo (sem anamnese), vai direto pro **Onboarding** (wizard
    de 10 passos) → ao concluir, vai pro wizard de **Estilo de Luta** (3
-   passos) → termina na tela de **Perfil do Lutador**.
+   passos) → termina na **Início** (dashboard, aba padrão).
 3. Deslogar e logar de novo com a mesma conta (aba "Entrar") — como já tem
-   anamnese, deve pular o Onboarding e cair direto no Perfil do Lutador.
-4. No Perfil, tocar em "Refazer anamnese" → refazer o wizard com respostas
-   diferentes → confirmar que os dados no Perfil foram atualizados (não deve
-   dar erro de "anamnese já cadastrada").
+   anamnese, deve pular o Onboarding e cair direto na Início.
+4. Tocar na aba inferior **"Perfil"** → tocar em "Refazer anamnese" →
+   refazer o wizard com respostas diferentes → confirmar que os dados no
+   Perfil foram atualizados (não deve dar erro de "anamnese já cadastrada").
 
 **Fatia 2 — Análise de técnica:**
-1. Na tela de Perfil, tocar em **"Começar a treinar"**.
+1. Na Início, no card "Próximo treino", tocar em **"Começar treino"**.
 2. Conceder permissões de câmera e microfone.
 3. Gravar uma sequência de ~5-8 segundos com o corpo visível, iluminação
    razoável.
@@ -148,20 +148,31 @@ redesenhadas a partir do Claude Design — ver
 Testar em dispositivo físico real.
 
 **Fatia 4 — Área de Módulos (área criada, sem módulos abertos ainda):**
-1. Na tela de Perfil, tocar na aba inferior **"Módulos"**.
+1. Na tela de Início, tocar na aba inferior **"Módulos"**.
 2. Conferir os 5 módulos, na ordem: Conceitos básicos, Postura,
    Movimentação de corpo, Movimentação de cabeça, Movimentação com os pés.
 3. Confirmar que nenhum módulo abre ainda (todos com a tag "Em breve") —
    esperado até o primeiro módulo (Conceitos básicos) ser implementado.
 
 **Fatia 3 — Plano de treino personalizado:**
-1. Na tela de Perfil, tocar em **"Ver meu plano de treino"**.
-2. Sem plano ainda: tocar em "Gerar meu plano" → conferir que o número de
-   dias/semana bate com o nível de experiência da anamnese e o foco das
-   sessões bate com o objetivo.
+1. Na Início, card "Próximo treino": sem plano ainda, tocar em "Gerar meu
+   plano" → conferir que o número de dias/semana bate com o nível de
+   experiência da anamnese e o foco das sessões bate com o objetivo.
+2. Tocar em "Ver plano completo" pra ver a semana inteira (tela
+   PlanoTreino).
 3. Se já tiver feito uma análise de técnica com algum problema (ex: guarda
    aberta), conferir que aparece a seção "Pontos de atenção" e um drill
    complementar na primeira sessão de técnica.
+
+**Fatia 5 — Redesign da Home como dashboard (mockado):**
+1. Na Início, conferir a ordem de cima pra baixo: calendário "Sua semana" →
+   mini-dashboard (3 números) → card "Próximo treino" → banner "Ver
+   módulos".
+2. No calendário, confirmar que 2 dias aparecem preenchidos de vermelho
+   (treino feito), 1 dia com contorno vermelho sobre fundo cinza (treino
+   perdido), e o dia atual com um halo vermelho ao redor — todos mockados
+   por enquanto, não refletem histórico real ainda.
+3. Tocar no banner "Ver módulos" → deve trocar pra aba Módulos.
 4. Tocar em "Atualizar plano" → conferir que regenera sem duplicar
    registro (mesmo `id`).
 

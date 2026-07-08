@@ -27,7 +27,7 @@ escuro/vermelho, a partir de telas desenhadas no Claude Design):
   anamnese pula direto pro perfil.
 - `AnamneseEstiloScreen` — wizard de 3 passos (distância, comportamento sob
   pressão, característica predominante).
-- `HomeScreen` ("Perfil do Lutador") — mostra os dados coletados; permite
+- `PerfilScreen` ("Perfil do Lutador") — mostra os dados coletados; permite
   refazer a anamnese (atualiza o registro existente).
 
 **Fatia 2 — Análise de técnica: concluída.** Gravação de vídeo →
@@ -39,19 +39,31 @@ anamnese + última análise técnica, gera um plano semanal (dias de treino,
 foco de cada sessão, exercícios, drills complementares para os pontos
 fracos detectados) — tudo por regras determinísticas, sem custo de API de
 IA (ver [docs/decisions/0006-plano-de-treino-regras-deterministicas.md](docs/decisions/0006-plano-de-treino-regras-deterministicas.md)).
-Acessível pela Home ("Ver meu plano de treino").
+Acessível pela Início, no card "Próximo treino" ("Ver plano completo").
 
 **Fatia 4 — Área de Módulos: em andamento (área criada, conteúdo pendente).**
-Nova aba "Módulos" na navegação inferior (`MainTabs`, ao lado de "Início"),
-listando os 5 módulos de treino planejados, em ordem: 1) Conceitos básicos
-(todos os golpes), 2) Postura, 3) Movimentação de corpo, 4) Movimentação de
-cabeça, 5) Movimentação com os pés. Por enquanto nenhum módulo pode ser
-aberto (todos marcados "Em breve") — a ideia de cada módulo é pedir um vídeo
-com instruções específicas, analisar os movimentos e gerar um treino
+Nova aba "Módulos" na navegação inferior (`MainTabs`), listando os 5 módulos
+de treino planejados, em ordem: 1) Conceitos básicos (todos os golpes),
+2) Postura, 3) Movimentação de corpo, 4) Movimentação de cabeça,
+5) Movimentação com os pés. Por enquanto nenhum módulo pode ser aberto
+(todos marcados "Em breve") — a ideia de cada módulo é pedir um vídeo com
+instruções específicas, analisar os movimentos e gerar um treino
 direcionado para aquele aspecto da técnica do lutador. Próximo passo:
 implementar o primeiro módulo (Conceitos básicos) de ponta a ponta.
 
+**Fatia 5 — Redesign da Home como dashboard: primeira iteração de layout,
+com dados mockados.** `MainTabs` agora tem 3 abas: **Início** (dashboard),
+**Módulos**, e **Perfil** (o antigo conteúdo de perfil completo, que morava
+na Home). A Início mostra, de cima pra baixo: calendário mockado da semana
+(dias com treino registrado em vermelho, dias perdidos sinalizados com
+contorno vermelho, dia atual com halo), mini-dashboard mockado (sequência de
+dias, treinos da semana, % de módulos concluídos), card com a próxima sessão
+do plano de treino (dado real) e atalho pra aba Módulos. Streak/dashboard/
+calendário ainda são só mockup visual — sem dado real de histórico de
+treino por trás ainda.
+
 **Pendente / próximos passos:**
+- Plugar dado real no mini-dashboard e no calendário da Home (hoje mockados).
 - Implementar o conteúdo do módulo "Conceitos básicos" (gravação guiada +
   análise + treino específico).
 - Persistência do token JWT no mobile entre sessões do app (hoje é só em
@@ -59,7 +71,7 @@ implementar o primeiro módulo (Conceitos básicos) de ponta a ponta.
 - `ResultadoAnaliseScreen` ainda está no visual claro antigo (redesign
   pendente).
 - Atalho para regenerar o plano de treino direto após uma nova análise
-  (hoje precisa voltar pra Home e tocar em "Ver meu plano de treino").
+  (hoje precisa voltar pra Início e tocar em "Ver plano completo").
 - Ver [docs/decisions/0005-redesign-ui-onboarding-anamnese.md](docs/decisions/0005-redesign-ui-onboarding-anamnese.md)
   para detalhes do redesign de UI e pendências conhecidas.
 

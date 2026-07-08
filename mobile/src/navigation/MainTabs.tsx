@@ -3,6 +3,7 @@ import React from "react";
 
 import HomeScreen from "../screens/HomeScreen";
 import ModulosScreen from "../screens/ModulosScreen";
+import PerfilScreen from "../screens/PerfilScreen";
 import type { MainTabParamList } from "./types";
 
 const PRIMARY = "#ff3b30";
@@ -22,6 +23,7 @@ export default function MainTabs() {
     >
       <Tab.Screen name="Inicio" component={HomeScreen} options={{ tabBarLabel: "Início" }} />
       <Tab.Screen name="Modulos" component={ModulosScreen} options={{ tabBarLabel: "Módulos" }} />
+      <Tab.Screen name="Perfil" component={PerfilScreen} options={{ tabBarLabel: "Perfil" }} />
     </Tab.Navigator>
   );
 }

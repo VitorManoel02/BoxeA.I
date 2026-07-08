@@ -8,27 +8,6 @@ import HomeScreen from "../../src/screens/HomeScreen";
 jest.mock("../../src/api/client");
 jest.mock("../../src/api/session");
 
-const MOCK_USER = { id: 1, email: "lutador@example.com", name: "Lutador Teste" };
-
-const MOCK_ANAMNESE = {
-  id: 1,
-  user_id: 1,
-  birth_date: "1995-05-20",
-  age: 30,
-  sex: "masculino",
-  weight_kg: 70.5,
-  height_cm: 175,
-  weight_category: "leve",
-  experience_level: "intermediario",
-  dominant_hand: "destro",
-  has_injury: false,
-  injury_history: "Nenhuma",
-  goal: "competir",
-  preferred_distance: "curta",
-  pressure_behavior: "avanca",
-  predominant_trait: "potencia",
-};
-
 const MOCK_PLANO = {
   id: 1,
   user_id: 1,
@@ -64,39 +43,6 @@ describe("HomeScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (session.getAccessToken as jest.Mock).mockReturnValue("token-abc");
-    (api.getMe as jest.Mock).mockResolvedValue(MOCK_USER);
-    (api.getMyAnamnese as jest.Mock).mockResolvedValue(MOCK_ANAMNESE);
-  });
-
-  it("exibe mensagem de erro se a requisição de perfil falhar", async () => {
-    (api.getMyAnamnese as jest.Mock).mockRejectedValue(new Error("Anamnese não encontrada"));
-    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
-
-    const { findByText } = await renderScreen();
-
-    expect(await findByText(/Anamnese não encontrada/i)).toBeTruthy();
-  });
-
-  it("exibe indicador de carregamento enquanto busca os dados do perfil", async () => {
-    (api.getMyAnamnese as jest.Mock).mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve(MOCK_ANAMNESE), 500))
-    );
-    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
-
-    const { getByText } = await renderScreen();
-
-    expect(getByText("Carregando perfil...")).toBeTruthy();
-    await waitFor(() => expect(api.getMyAnamnese).toHaveBeenCalled());
-  });
-
-  it("exibe o mini-dashboard de progresso (mockado)", async () => {
-    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
-
-    const { findByTestId } = await renderScreen();
-
-    expect((await findByTestId("stat-streak-valor")).props.children).toBe(4);
-    expect((await findByTestId("stat-treinos-valor")).props.children).toBe("3/4");
-    expect((await findByTestId("stat-modulos-valor")).props.children).toBe("20%");
   });
 
   it("exibe o calendário mockado da semana com os 7 dias", async () => {
@@ -131,6 +77,16 @@ describe("HomeScreen", () => {
     const { findByTestId } = await renderScreen();
 
     expect(await findByTestId("dia-hoje")).toBeTruthy();
+  });
+
+  it("exibe o mini-dashboard de progresso (mockado)", async () => {
+    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
+
+    const { findByTestId } = await renderScreen();
+
+    expect((await findByTestId("stat-streak-valor")).props.children).toBe(4);
+    expect((await findByTestId("stat-treinos-valor")).props.children).toBe("3/4");
+    expect((await findByTestId("stat-modulos-valor")).props.children).toBe("20%");
   });
 
   it("exibe indicador de carregamento enquanto busca o próximo treino", async () => {
@@ -200,24 +156,5 @@ describe("HomeScreen", () => {
     await fireEvent.press(await findByTestId("ver-modulos"));
 
     expect(navigate).toHaveBeenCalledWith("Modulos");
-  });
-
-  it("exibe o perfil resumido no final (nome, categoria de peso, experiência)", async () => {
-    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
-
-    const { findByText, findAllByText } = await renderScreen();
-
-    expect(await findByText("Lutador Teste")).toBeTruthy();
-    expect(await findAllByText(/leve/i)).not.toHaveLength(0);
-    expect(await findByText(/Intermediário/)).toBeTruthy();
-  });
-
-  it("botão 'Refazer anamnese' navega para Onboarding", async () => {
-    (api.getMeuPlanoTreino as jest.Mock).mockResolvedValue(MOCK_PLANO);
-
-    const { findByTestId, navigate } = await renderScreen();
-    await fireEvent.press(await findByTestId("refazer-anamnese"));
-
-    expect(navigate).toHaveBeenCalledWith("Onboarding");
   });
 });

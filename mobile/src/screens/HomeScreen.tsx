@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { gerarPlanoTreino, getMe, getMeuPlanoTreino, getMyAnamnese } from "../api/client";
+import { gerarPlanoTreino, getMeuPlanoTreino } from "../api/client";
 import { getAccessToken } from "../api/session";
-import { experienceLabel, WEIGHT_CATEGORY_LABEL } from "../constants/boxe";
-import type { AnamneseOut, PlanoTreinoOut, UserOut } from "../api/types";
+import type { PlanoTreinoOut } from "../api/types";
 
 const PRIMARY = "#ff3b30";
 const BG = "#0b0b0d";
@@ -39,42 +38,16 @@ const MOCK_SEMANA: DiaSemana[] = [
 
 type Props = {
   navigation?: {
-    navigate: (screen: "GravarAnalise" | "Onboarding" | "PlanoTreino" | "Modulos") => void;
+    navigate: (screen: "GravarAnalise" | "PlanoTreino" | "Modulos") => void;
   };
 };
 
-function initialsFor(name: string) {
-  return (
-    name
-      .trim()
-      .split(/\s+/)
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase() || "B"
-  );
-}
-
 export default function HomeScreen({ navigation }: Props) {
-  const [user, setUser] = useState<UserOut | null>(null);
-  const [anamnese, setAnamnese] = useState<AnamneseOut | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   const [plano, setPlano] = useState<PlanoTreinoOut | null>(null);
   const [planoLoading, setPlanoLoading] = useState(true);
   const [planoNotFound, setPlanoNotFound] = useState(false);
   const [planoError, setPlanoError] = useState<string | null>(null);
   const [gerando, setGerando] = useState(false);
-
-  useEffect(() => {
-    const token = getAccessToken() ?? "";
-    Promise.all([getMe(token), getMyAnamnese(token)])
-      .then(([userData, anamneseData]) => {
-        setUser(userData);
-        setAnamnese(anamneseData);
-      })
-      .catch((e: Error) => setError(e.message));
-  }, []);
 
   useEffect(() => {
     getMeuPlanoTreino(getAccessToken() ?? "")
@@ -106,28 +79,16 @@ export default function HomeScreen({ navigation }: Props) {
     }
   };
 
-  if (error) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.errorText}>{error}</Text>
-      </View>
-    );
-  }
-
-  if (!anamnese || !user) {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={PRIMARY} />
-        <Text style={styles.loadingText}>Carregando perfil...</Text>
-      </View>
-    );
-  }
-
   const proximaSessao = plano?.plano.sessoes[0] ?? null;
 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Sua semana</Text>
+          <CalendarioSemana />
+        </View>
+
         <View style={styles.dashboard}>
           <StatTile
             testID="stat-streak-valor"
@@ -144,11 +105,6 @@ export default function HomeScreen({ navigation }: Props) {
             valor={`${Math.round(MOCK_DASHBOARD.modulosProgresso * 100)}%`}
             label="dos módulos concluídos"
           />
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Sua semana</Text>
-          <CalendarioSemana />
         </View>
 
         <View style={styles.section}>
@@ -218,27 +174,6 @@ export default function HomeScreen({ navigation }: Props) {
           </View>
           <Text style={styles.modulosBannerArrow}>›</Text>
         </Pressable>
-
-        <View style={styles.perfilResumo}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{initialsFor(user.name)}</Text>
-          </View>
-          <View style={styles.perfilInfo}>
-            <Text style={styles.perfilNome}>{user.name}</Text>
-            <Text style={styles.perfilDetalhe}>
-              {WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category} ·{" "}
-              {experienceLabel(anamnese.experience_level)}
-            </Text>
-          </View>
-        </View>
-
-        <Pressable
-          testID="refazer-anamnese"
-          onPress={() => navigation?.navigate("Onboarding")}
-          style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
-        >
-          <Text style={styles.redoBtnText}>Refazer anamnese</Text>
-        </Pressable>
       </ScrollView>
     </View>
   );
@@ -295,7 +230,6 @@ function CalendarioSemana() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: BG },
-  center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: BG },
   loadingText: { color: "rgba(255,255,255,0.6)", fontSize: 15, marginTop: 8 },
   errorText: { color: PRIMARY, fontSize: 15, textAlign: "center" },
   container: { padding: 24, paddingBottom: 40 },
@@ -381,7 +315,6 @@ const styles = StyleSheet.create({
     backgroundColor: PANEL,
     borderRadius: 16,
     padding: 16,
-    marginBottom: 24,
     borderWidth: 1,
     borderColor: "rgba(255,59,48,0.25)",
   },
@@ -390,31 +323,4 @@ const styles = StyleSheet.create({
   modulosBannerTitle: { color: "#fff", fontSize: 15, fontWeight: "700" },
   modulosBannerSub: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
   modulosBannerArrow: { color: PRIMARY, fontSize: 22, fontWeight: "700" },
-
-  perfilResumo: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: PANEL,
-    borderWidth: 2,
-    borderColor: PRIMARY,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarText: { fontSize: 16, fontWeight: "800", color: PRIMARY },
-  perfilInfo: { flex: 1 },
-  perfilNome: { fontSize: 15, fontWeight: "700", color: "#fff" },
-  perfilDetalhe: { fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2 },
-
-  redoBtn: {
-    height: 44,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: PRIMARY,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  redoBtnPressed: { backgroundColor: "rgba(255,59,48,0.12)" },
-  redoBtnText: { fontSize: 12, fontWeight: "700", color: PRIMARY },
 });
