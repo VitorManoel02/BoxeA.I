@@ -1,17 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { getMe, getMyAnamnese } from "../api/client";
+import { gerarPlanoTreino, getMe, getMeuPlanoTreino, getMyAnamnese } from "../api/client";
 import { getAccessToken } from "../api/session";
-import { experienceLabel, formatDate, label, WEIGHT_CATEGORY_LABEL } from "../constants/boxe";
-import type { AnamneseOut, UserOut } from "../api/types";
+import { experienceLabel, WEIGHT_CATEGORY_LABEL } from "../constants/boxe";
+import type { AnamneseOut, PlanoTreinoOut, UserOut } from "../api/types";
 
 const PRIMARY = "#ff3b30";
 const BG = "#0b0b0d";
 const PANEL = "#17171a";
 
+// Mockado para visualizar o layout do mini-dashboard — vira dado real quando
+// tivermos histórico de treinos e progresso de módulos.
+const MOCK_DASHBOARD = {
+  streakDias: 4,
+  treinosSemana: { feitos: 3, meta: 4 },
+  modulosProgresso: 0.2,
+};
+
 type Props = {
-  navigation?: { navigate: (screen: "GravarAnalise" | "Onboarding" | "PlanoTreino") => void };
+  navigation?: {
+    navigate: (screen: "GravarAnalise" | "Onboarding" | "PlanoTreino" | "Modulos") => void;
+  };
 };
 
 function initialsFor(name: string) {
@@ -31,6 +41,12 @@ export default function HomeScreen({ navigation }: Props) {
   const [anamnese, setAnamnese] = useState<AnamneseOut | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [plano, setPlano] = useState<PlanoTreinoOut | null>(null);
+  const [planoLoading, setPlanoLoading] = useState(true);
+  const [planoNotFound, setPlanoNotFound] = useState(false);
+  const [planoError, setPlanoError] = useState<string | null>(null);
+  const [gerando, setGerando] = useState(false);
+
   useEffect(() => {
     const token = getAccessToken() ?? "";
     Promise.all([getMe(token), getMyAnamnese(token)])
@@ -40,6 +56,36 @@ export default function HomeScreen({ navigation }: Props) {
       })
       .catch((e: Error) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    getMeuPlanoTreino(getAccessToken() ?? "")
+      .then((data) => {
+        setPlano(data);
+        setPlanoLoading(false);
+      })
+      .catch((e: Error) => {
+        if (e.message.toLowerCase().includes("não encontrado")) {
+          setPlanoNotFound(true);
+        } else {
+          setPlanoError(e.message);
+        }
+        setPlanoLoading(false);
+      });
+  }, []);
+
+  const gerarPlano = async () => {
+    setPlanoError(null);
+    setGerando(true);
+    try {
+      const data = await gerarPlanoTreino(getAccessToken() ?? "");
+      setPlano(data);
+      setPlanoNotFound(false);
+    } catch (e) {
+      setPlanoError(e instanceof Error ? e.message : "Erro inesperado");
+    } finally {
+      setGerando(false);
+    }
+  };
 
   if (error) {
     return (
@@ -58,94 +104,129 @@ export default function HomeScreen({ navigation }: Props) {
     );
   }
 
-  const injuryValue = anamnese.has_injury ? anamnese.injury_history || "Sim" : "Não";
+  const proximaSessao = plano?.plano.sessoes[0] ?? null;
 
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.photo} />
+        <View style={styles.dashboard}>
+          <StatTile
+            testID="stat-streak-valor"
+            valor={MOCK_DASHBOARD.streakDias}
+            label="dias seguidos"
+          />
+          <StatTile
+            testID="stat-treinos-valor"
+            valor={`${MOCK_DASHBOARD.treinosSemana.feitos}/${MOCK_DASHBOARD.treinosSemana.meta}`}
+            label="treinos essa semana"
+          />
+          <StatTile
+            testID="stat-modulos-valor"
+            valor={`${Math.round(MOCK_DASHBOARD.modulosProgresso * 100)}%`}
+            label="dos módulos concluídos"
+          />
+        </View>
 
-        <View style={styles.avatarBlock}>
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Próximo treino</Text>
+
+          {planoLoading && (
+            <View style={styles.planoLoading}>
+              <ActivityIndicator color={PRIMARY} />
+              <Text style={styles.loadingText}>Carregando seu próximo treino...</Text>
+            </View>
+          )}
+
+          {!planoLoading && planoNotFound && (
+            <View style={styles.sessaoCard}>
+              <Text style={styles.emptyTitle}>Você ainda não tem um plano de treino</Text>
+              <Text style={styles.emptySubtitle}>
+                Gere um plano personalizado com base no seu perfil e na sua última análise.
+              </Text>
+              {!!planoError && <Text style={styles.errorText}>{planoError}</Text>}
+              <Pressable
+                testID="gerar-plano-home"
+                onPress={gerarPlano}
+                disabled={gerando}
+                style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
+              >
+                <Text style={styles.ctaBtnText}>{gerando ? "Gerando..." : "Gerar meu plano"}</Text>
+              </Pressable>
+            </View>
+          )}
+
+          {!planoLoading && !!planoError && !plano && !planoNotFound && (
+            <Text style={styles.errorText}>{planoError}</Text>
+          )}
+
+          {!planoLoading && proximaSessao && (
+            <View style={styles.sessaoCard}>
+              <Text style={styles.sessaoTitulo}>{proximaSessao.titulo}</Text>
+              <Text style={styles.sessaoDuracao}>{proximaSessao.duracao_min} min</Text>
+              <Pressable
+                testID="iniciar-treino"
+                onPress={() => navigation?.navigate("GravarAnalise")}
+                style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
+              >
+                <Text style={styles.ctaBtnText}>Começar treino</Text>
+              </Pressable>
+              <Pressable
+                testID="ver-plano-completo"
+                onPress={() => navigation?.navigate("PlanoTreino")}
+                style={styles.linkBtn}
+              >
+                <Text style={styles.linkBtnText}>Ver plano completo</Text>
+              </Pressable>
+            </View>
+          )}
+        </View>
+
+        <Pressable
+          testID="ver-modulos"
+          onPress={() => navigation?.navigate("Modulos")}
+          style={({ pressed }) => [styles.modulosBanner, pressed && styles.modulosBannerPressed]}
+        >
+          <View style={styles.modulosBannerText}>
+            <Text style={styles.modulosBannerTitle}>Ver módulos</Text>
+            <Text style={styles.modulosBannerSub}>
+              Grave vídeos guiados e receba um treino específico
+            </Text>
+          </View>
+          <Text style={styles.modulosBannerArrow}>›</Text>
+        </Pressable>
+
+        <View style={styles.perfilResumo}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{initialsFor(user.name)}</Text>
           </View>
-          <Text style={styles.name}>{user.name}</Text>
-          <Text style={styles.email}>{user.email}</Text>
+          <View style={styles.perfilInfo}>
+            <Text style={styles.perfilNome}>{user.name}</Text>
+            <Text style={styles.perfilDetalhe}>
+              {WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category} ·{" "}
+              {experienceLabel(anamnese.experience_level)}
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.content}>
-          <Section title="Perfil físico">
-            <Row label="Gênero" value={label(anamnese.sex)} />
-            <Row label="Idade" value={`${anamnese.age} anos`} />
-            <Row label="Altura" value={`${anamnese.height_cm} cm`} />
-            <Row label="Peso" value={`${anamnese.weight_kg} kg`} />
-            <Row label="Data de nascimento" value={formatDate(anamnese.birth_date)} isLast />
-          </Section>
-
-          <Section title="Perfil de boxe">
-            <Row
-              label="Categoria de peso"
-              value={WEIGHT_CATEGORY_LABEL[anamnese.weight_category] ?? anamnese.weight_category}
-            />
-            <Row label="Mão dominante" value={label(anamnese.dominant_hand)} />
-            <Row label="Experiência" value={experienceLabel(anamnese.experience_level)} />
-            <Row label="Objetivo" value={label(anamnese.goal)} />
-            <Row label="Lesões" value={injuryValue} isLast />
-          </Section>
-
-          <Section title="Estilo de luta">
-            <Row label="Distância preferida" value={label(anamnese.preferred_distance)} />
-            <Row label="Sob pressão" value={label(anamnese.pressure_behavior)} />
-            <Row label="Característica" value={label(anamnese.predominant_trait)} isLast />
-          </Section>
-        </View>
+        <Pressable
+          testID="refazer-anamnese"
+          onPress={() => navigation?.navigate("Onboarding")}
+          style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
+        >
+          <Text style={styles.redoBtnText}>Refazer anamnese</Text>
+        </Pressable>
       </ScrollView>
-
-      {navigation && (
-        <View style={styles.footer}>
-          <Pressable
-            testID="comecar-treinar"
-            style={({ pressed }) => [styles.ctaBtn, pressed && styles.ctaBtnPressed]}
-            onPress={() => navigation.navigate("GravarAnalise")}
-          >
-            <Text style={styles.ctaBtnText}>Começar a treinar</Text>
-          </Pressable>
-
-          <Pressable
-            testID="ver-plano-treino"
-            style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
-            onPress={() => navigation.navigate("PlanoTreino")}
-          >
-            <Text style={styles.redoBtnText}>Ver meu plano de treino</Text>
-          </Pressable>
-
-          <Pressable
-            testID="refazer-anamnese"
-            style={({ pressed }) => [styles.redoBtn, pressed && styles.redoBtnPressed]}
-            onPress={() => navigation.navigate("Onboarding")}
-          >
-            <Text style={styles.redoBtnText}>Refazer anamnese</Text>
-          </Pressable>
-        </View>
-      )}
     </View>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function StatTile({ testID, valor, label }: { testID: string; valor: string | number; label: string }) {
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      <View style={styles.sectionCard}>{children}</View>
-    </View>
-  );
-}
-
-function Row({ label: lbl, value, isLast }: { label: string; value: string; isLast?: boolean }) {
-  return (
-    <View style={[styles.row, isLast && styles.rowLast]}>
-      <Text style={styles.rowLabel}>{lbl}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
+    <View style={styles.statTile}>
+      <Text testID={testID} style={styles.statValor}>
+        {valor}
+      </Text>
+      <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
 }
@@ -155,28 +236,20 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", gap: 12, padding: 24, backgroundColor: BG },
   loadingText: { color: "rgba(255,255,255,0.6)", fontSize: 15, marginTop: 8 },
   errorText: { color: PRIMARY, fontSize: 15, textAlign: "center" },
-  container: { paddingBottom: 20 },
+  container: { padding: 24, paddingBottom: 40 },
 
-  photo: {
-    height: 140,
-    backgroundColor: "#232326",
-  },
-  avatarBlock: { alignItems: "center", gap: 4, marginTop: -40 },
-  avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+  dashboard: { flexDirection: "row", gap: 10, marginBottom: 24 },
+  statTile: {
+    flex: 1,
     backgroundColor: PANEL,
-    borderWidth: 3,
-    borderColor: PRIMARY,
+    borderRadius: 14,
+    paddingVertical: 14,
     alignItems: "center",
-    justifyContent: "center",
+    gap: 4,
   },
-  avatarText: { fontSize: 26, fontWeight: "800", color: PRIMARY },
-  name: { fontSize: 18, fontWeight: "700", color: "#fff", marginTop: 8 },
-  email: { fontSize: 12, color: "rgba(255,255,255,0.5)" },
+  statValor: { fontSize: 18, fontWeight: "800", color: PRIMARY },
+  statLabel: { fontSize: 10, color: "rgba(255,255,255,0.5)", textAlign: "center" },
 
-  content: { paddingHorizontal: 24, paddingTop: 20 },
   section: { marginBottom: 20 },
   sectionTitle: {
     fontSize: 11,
@@ -186,40 +259,70 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginBottom: 10,
   },
-  sectionCard: { backgroundColor: PANEL, borderRadius: 16, overflow: "hidden" },
 
-  row: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(255,255,255,0.06)",
-  },
-  rowLast: { borderBottomWidth: 0 },
-  rowLabel: { fontSize: 13, color: "rgba(255,255,255,0.55)" },
-  rowValue: { fontSize: 13, fontWeight: "600", color: "#fff", textAlign: "right" },
+  planoLoading: { alignItems: "center", gap: 8, paddingVertical: 20 },
 
-  footer: { padding: 24, paddingTop: 12, gap: 10 },
+  sessaoCard: { backgroundColor: PANEL, borderRadius: 16, padding: 16, gap: 4 },
+  sessaoTitulo: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  sessaoDuracao: { color: "rgba(255,255,255,0.5)", fontSize: 12, marginBottom: 10 },
+
+  emptyTitle: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  emptySubtitle: { color: "rgba(255,255,255,0.55)", fontSize: 12, lineHeight: 17, marginBottom: 12 },
+
   ctaBtn: {
-    height: 54,
-    borderRadius: 18,
+    height: 48,
+    borderRadius: 14,
     backgroundColor: PRIMARY,
     alignItems: "center",
     justifyContent: "center",
+    marginTop: 4,
   },
   ctaBtnPressed: { backgroundColor: "#e0102e" },
-  ctaBtnText: { fontSize: 14, fontWeight: "800", letterSpacing: 1.5, color: BG, textTransform: "uppercase" },
+  ctaBtnText: { fontSize: 13, fontWeight: "800", letterSpacing: 1, color: BG, textTransform: "uppercase" },
+
+  linkBtn: { alignItems: "center", paddingVertical: 10 },
+  linkBtnText: { fontSize: 12, fontWeight: "700", color: PRIMARY },
+
+  modulosBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: PANEL,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 24,
+    borderWidth: 1,
+    borderColor: "rgba(255,59,48,0.25)",
+  },
+  modulosBannerPressed: { backgroundColor: "#1d1d20" },
+  modulosBannerText: { flex: 1, gap: 2 },
+  modulosBannerTitle: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  modulosBannerSub: { color: "rgba(255,255,255,0.5)", fontSize: 12 },
+  modulosBannerArrow: { color: PRIMARY, fontSize: 22, fontWeight: "700" },
+
+  perfilResumo: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: PANEL,
+    borderWidth: 2,
+    borderColor: PRIMARY,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarText: { fontSize: 16, fontWeight: "800", color: PRIMARY },
+  perfilInfo: { flex: 1 },
+  perfilNome: { fontSize: 15, fontWeight: "700", color: "#fff" },
+  perfilDetalhe: { fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2 },
 
   redoBtn: {
-    height: 48,
-    borderRadius: 18,
+    height: 44,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: PRIMARY,
     alignItems: "center",
     justifyContent: "center",
   },
   redoBtnPressed: { backgroundColor: "rgba(255,59,48,0.12)" },
-  redoBtnText: { fontSize: 13, fontWeight: "700", color: PRIMARY },
+  redoBtnText: { fontSize: 12, fontWeight: "700", color: PRIMARY },
 });
